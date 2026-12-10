@@ -10,7 +10,7 @@ const UnitTestTranslationService = require('../services/UnitTestTranslationServi
 const TranslationKeys = require('../services/TranslationKeys');
 const TestFrameworkException = require('../TestFrameworkException');
 const path = require('path');
-const xml2js = require('xml2js');
+const sax = require('sax');
 const assert = require('assert');
 
 const MANIFEST_TAG_REGEX = '[\\s\\n]*<manifest.*>[^]*</manifest>[\\s\\n]*$';
@@ -42,33 +42,48 @@ module.exports = class ProjectInfoService {
 			throw new TestFrameworkException(-10, errorMessage);
 		}
 
-		let applicationId;
-		let validationError;
-		let parser = new xml2js.Parser({ validator: this._validateXml });
-		parser.parseString(manifestString, function(err, result) {
-			if (err) {
-				const errorMessage =
-					UnitTestTranslationService.getMessage(TranslationKeys.ERRORS.PROCESS_FAILED) +
-					' ' +
-					UnitTestTranslationService.getMessage(TranslationKeys.ERRORS.FILE, manifestPath);
-				validationError = errorMessage + ' ' + err;
+		const ids = {};
+		let projectType;
+		let depth = 0;
+		let idTag;
+		const parser = sax.parser(true);
+		parser.onopentag = ({ name, attributes }) => {
+			if (depth === 0 && name === 'manifest') {
+				projectType = attributes.projecttype;
 			}
-
-			if (result) {
-				let projectType = result.manifest.$.projecttype;
-
-				if (projectType === PROJECT_SUITEAPP) {
-					applicationId = result.manifest.publisherid + '.' + result.manifest.projectid;
-				} else {
-					validationError = UnitTestTranslationService.getMessage(TranslationKeys.ERRORS.ONLY_SUITEAPP_HAVE_APP_ID);
-				}
+			if (depth === 1 && (name === 'publisherid' || name === 'projectid')) {
+				idTag = name;
+				(ids[idTag] ??= []).push('');
 			}
-		});
+			depth++;
+		};
+		parser.ontext = parser.oncdata = (text) => {
+			if (depth === 2 && idTag) {
+				const values = ids[idTag];
+				values[values.length - 1] += text;
+			}
+		};
+		parser.onclosetag = () => {
+			depth--;
+			if (depth === 1) {
+				idTag = undefined;
+			}
+		};
 
-		if (validationError) {
-			throw new TestFrameworkException(-10, validationError);
+		try {
+			parser.write(manifestString).close();
+		} catch (error) {
+			const errorMessage =
+				UnitTestTranslationService.getMessage(TranslationKeys.ERRORS.PROCESS_FAILED) +
+				' ' +
+				UnitTestTranslationService.getMessage(TranslationKeys.ERRORS.FILE, manifestPath);
+			throw new TestFrameworkException(-10, errorMessage + ' ' + error);
 		}
 
-		return applicationId;
+		if (projectType !== PROJECT_SUITEAPP) {
+			throw new TestFrameworkException(-10, UnitTestTranslationService.getMessage(TranslationKeys.ERRORS.ONLY_SUITEAPP_HAVE_APP_ID));
+		}
+
+		return ids.publisherid + '.' + ids.projectid;
 	}
 };
