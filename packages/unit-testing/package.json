@@ -22,7 +22,7 @@
 		"@babel/preset-env": "7.26.0",
 		"babel-jest": "30.5.1",
 		"babel-plugin-transform-amd-to-commonjs": "1.6.0",
-		"xml2js": "0.6.2"
+		"sax": "1.6.1"
 	},
 	"overrides": {
 		"babel-plugin-istanbul": {
