@@ -19,10 +19,13 @@ export type {
 	ManifestBundleDependency,
 } from '../services/project/SuiteCloudControlFileTypes';
 
-export { AccountCredentialsRepositoryImpl } from '../services/credentials/AccountCredentialsRepositoryImpl';
-export type { ReadCredentialsResult } from '../services/credentials/AccountCredentialsRepositoryImpl';
-export { ExecutionContextService, ExecutionMode } from '../services/credentials/ExecutionContextService';
-export { OSKeyServiceImpl } from '../services/credentials/OSKeyServiceImpl';
-export { SecureStorageServiceImpl } from '../services/credentials/SecureStorageServiceImpl';
-export { CredentialsFileProvider } from '../services/credentials/CredentialsFileProvider';
-export { PKCS12EncryptionServiceImpl } from '../services/credentials/PKCS12EncryptionServiceImpl';
+export { readEncryptedFileContent } from '../services/credentials/AccountCredentialsRepositoryImpl';
+export type { ReadCredentialsOptions, ReadCredentialsResult } from '../services/credentials/SuiteCloudAuthTypes';
+export {
+	SUITECLOUD_AUTH_EXECUTION_MODE,
+	SUITECLOUD_AUTH_EXECUTION_MODE as ExecutionMode,
+} from '../services/credentials/SuiteCloudAuthTypes';
+export { getExecutionContextInfo } from '../services/credentials/ExecutionContextService';
+export { SecureStorageServiceImpl, type SecureStorageService } from '../services/credentials/SecureStorageServiceImpl';
+export { getBrowserBasedCredentialsFilePath, getCiCredentialsFilePath } from '../services/credentials/CredentialsFileProvider';
+export { decryptCredentials } from '../services/credentials/PKCS12EncryptionServiceImpl';

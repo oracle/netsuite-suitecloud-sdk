@@ -2,61 +2,73 @@
  ** Copyright (c) 2026 Oracle and/or its affiliates. All rights reserved.
  ** Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl.
  */
-import { OSKeyServiceImpl } from './OSKeyServiceImpl';
+import { SecureStorageServiceImpl, type SecureStorageService } from './SecureStorageServiceImpl';
 import { CREDENTIALS } from '../translation/TranslationKeys';
 import { translationService } from '../translation/TranslationService';
-
-export enum ExecutionMode {
-	AUTH_CI_SETUP = 'AUTH_CI_SETUP',
-	CI = 'CI',
-	DEV_MACHINE = 'DEV_MACHINE',
-	DEV_MACHINE_FALLBACK_PASSKEY = 'DEV_MACHINE_FALLBACK_PASSKEY',
-}
-
-export interface ExecutionContextInfo {
-	executionMode: ExecutionMode;
-	passkey: string | null;
-	passkeySource: string;
-}
+import {
+	SUITECLOUD_AUTH_ENV_VARIABLES,
+	CI_DISABLED_VALUE,
+	OS_SECURE_STORAGE_PASSKEY_SOURCE,
+	SUITECLOUD_AUTH_EXECUTION_MODE,
+	type ExecutionContextInfo,
+} from './SuiteCloudAuthTypes';
 
 /** Ports Java's execution-mode rules; it never creates or rotates a passkey. */
-export class ExecutionContextService {
-	constructor(private readonly osKeyService = new OSKeyServiceImpl(), private readonly env = process.env) {}
+async function getExecutionMode(
+	env: NodeJS.ProcessEnv,
+	secureStorage: SecureStorageService
+): Promise<SUITECLOUD_AUTH_EXECUTION_MODE> {
 
-	async getExecutionMode(): Promise<ExecutionMode> {
-		// Settings.isCI treats every nonempty value except "0" as true, including "false".
-		const ci = !!this.env.SUITECLOUD_CI && this.env.SUITECLOUD_CI !== '0';
-		const ciPasskey = this.env.SUITECLOUD_CI_PASSKEY || '';
-		const fallback = this.env.SUITECLOUD_FALLBACK_PASSKEY || '';
-		if (ciPasskey && !fallback) {
-			return ci ? ExecutionMode.CI : ExecutionMode.AUTH_CI_SETUP;
-		}
-		if (!ci && !ciPasskey) {
-			const available = await this.osKeyService.isAvailable();
-			if (fallback) {
-				if (available) {
-					throw new Error(translationService.getMessage(CREDENTIALS.ERROR.FALLBACK_WITH_STORAGE));
-				}
-				return ExecutionMode.DEV_MACHINE_FALLBACK_PASSKEY;
-			}
-			if (!available) {
-				throw new Error(translationService.getMessage(CREDENTIALS.ERROR.STORAGE_UNAVAILABLE));
-			}
-			return ExecutionMode.DEV_MACHINE;
-		}
-		throw new Error(translationService.getMessage(CREDENTIALS.ERROR.INVALID_CONTEXT));
+	// Settings.isCI treats every nonempty value except "0" as true, including "false".
+	const ciFlag = env[SUITECLOUD_AUTH_ENV_VARIABLES.CI];
+	const ci = !!ciFlag && ciFlag !== CI_DISABLED_VALUE;
+	const ciPasskey = env[SUITECLOUD_AUTH_ENV_VARIABLES.CI_PASSKEY] || '';
+	const fallback = env[SUITECLOUD_AUTH_ENV_VARIABLES.FALLBACK_PASSKEY] || '';
+
+	if (ciPasskey && !fallback) {
+		return ci ? SUITECLOUD_AUTH_EXECUTION_MODE.CI : SUITECLOUD_AUTH_EXECUTION_MODE.AUTH_CI_SETUP;
 	}
-
-	async getExecutionContextInfo(): Promise<ExecutionContextInfo> {
-		const executionMode = await this.getExecutionMode();
-		switch (executionMode) {
-			case ExecutionMode.CI:
-			case ExecutionMode.AUTH_CI_SETUP:
-				return { executionMode, passkey: this.env.SUITECLOUD_CI_PASSKEY!, passkeySource: 'SUITECLOUD_CI_PASSKEY' };
-			case ExecutionMode.DEV_MACHINE_FALLBACK_PASSKEY:
-				return { executionMode, passkey: this.env.SUITECLOUD_FALLBACK_PASSKEY!, passkeySource: 'SUITECLOUD_FALLBACK_PASSKEY' };
-			case ExecutionMode.DEV_MACHINE:
-				return { executionMode, passkey: await this.osKeyService.getDecryptCredentialsBootstrapMaterial(), passkeySource: 'OS secure storage' };
+	if (!ci && !ciPasskey) {
+		const available = await secureStorage.isAvailable();
+		if (fallback) {
+			if (available) {
+				throw new Error(translationService.getMessage(CREDENTIALS.ERROR.FALLBACK_WITH_STORAGE));
+			}
+			return SUITECLOUD_AUTH_EXECUTION_MODE.DEV_MACHINE_FALLBACK_PASSKEY;
 		}
+		if (!available) {
+			throw new Error(translationService.getMessage(CREDENTIALS.ERROR.STORAGE_UNAVAILABLE));
+		}
+		return SUITECLOUD_AUTH_EXECUTION_MODE.DEV_MACHINE;
+	}
+	throw new Error(translationService.getMessage(CREDENTIALS.ERROR.INVALID_CONTEXT));
+}
+
+export async function getExecutionContextInfo(
+	env = process.env,
+	secureStorage: SecureStorageService = new SecureStorageServiceImpl(),
+): Promise<ExecutionContextInfo> {
+
+	const executionMode = await getExecutionMode(env, secureStorage);
+	switch (executionMode) {
+		case SUITECLOUD_AUTH_EXECUTION_MODE.CI:
+		case SUITECLOUD_AUTH_EXECUTION_MODE.AUTH_CI_SETUP:
+			return {
+				executionMode,
+				passkey: env[SUITECLOUD_AUTH_ENV_VARIABLES.CI_PASSKEY]!,
+				passkeySource: SUITECLOUD_AUTH_ENV_VARIABLES.CI_PASSKEY,
+			};
+		case SUITECLOUD_AUTH_EXECUTION_MODE.DEV_MACHINE_FALLBACK_PASSKEY:
+			return {
+				executionMode,
+				passkey: env[SUITECLOUD_AUTH_ENV_VARIABLES.FALLBACK_PASSKEY]!,
+				passkeySource: SUITECLOUD_AUTH_ENV_VARIABLES.FALLBACK_PASSKEY,
+			};
+		case SUITECLOUD_AUTH_EXECUTION_MODE.DEV_MACHINE:
+			return {
+				executionMode,
+				passkey: await secureStorage.getCredentialsPasskey(),
+				passkeySource: OS_SECURE_STORAGE_PASSKEY_SOURCE,
+			};
 	}
 }

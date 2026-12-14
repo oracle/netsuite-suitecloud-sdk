@@ -4,14 +4,15 @@
  */
 import { CREDENTIALS } from '../translation/TranslationKeys';
 import { translationService } from '../translation/TranslationService';
+import { PASSKEY_FORMAT } from './SuiteCloudAuthTypes';
 
-export class BootstrapPasswordServiceImpl {
-	validatePassword(passkey: string | null, credentialsFileName: string, passkeySource: string): asserts passkey is string {
-		if (!passkey) {
-			throw new Error(translationService.getMessage(CREDENTIALS.ERROR.MISSING_PASSKEY, credentialsFileName, passkeySource));
-		}
-		if (passkey.length < 32 || passkey.length > 100 || /[^A-Za-z0-9]/.test(passkey)) {
-			throw new Error(translationService.getMessage(CREDENTIALS.ERROR.INVALID_PASSKEY, passkeySource));
-		}
+export function validatePassword(passkey: string | null, credentialsFileName: string, passkeySource: string): asserts passkey is string {
+	if (!passkey) {
+		throw new Error(translationService.getMessage(CREDENTIALS.ERROR.MISSING_PASSKEY, credentialsFileName, passkeySource));
+	}
+
+	if (passkey.length < PASSKEY_FORMAT.MIN_LENGTH || passkey.length > PASSKEY_FORMAT.MAX_LENGTH ||
+		PASSKEY_FORMAT.INVALID_CHARACTER.test(passkey)) {
+		throw new Error(translationService.getMessage(CREDENTIALS.ERROR.INVALID_PASSKEY, passkeySource));
 	}
 }

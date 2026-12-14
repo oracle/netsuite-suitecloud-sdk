@@ -4,13 +4,13 @@
  */
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { CREDENTIALS_FILES } from './SuiteCloudAuthTypes';
 
 /** Resolves the Java SDK filenames without creating directories or files. */
-export class CredentialsFileProvider {
-	constructor(private readonly userHome = homedir()) {}
+export function getBrowserBasedCredentialsFilePath(userHome = homedir()): string {
+	return join(userHome, CREDENTIALS_FILES.DIRECTORY, CREDENTIALS_FILES.BROWSER_BASED_P12_FILE);
+}
 
-	getCredentialsFileName(isBrowserBasedFile: boolean): string {
-		return join(this.userHome, '.suitecloud-sdk',
-			isBrowserBasedFile ? 'credentials_browser_based.p12' : 'credentials_ci.p12');
-	}
+export function getCiCredentialsFilePath(userHome = homedir()): string {
+	return join(userHome, CREDENTIALS_FILES.DIRECTORY, CREDENTIALS_FILES.CI_P12_FILE);
 }

@@ -3,52 +3,44 @@
  ** Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl.
  */
 import { readFile } from 'node:fs/promises';
-import { CredentialsFileProvider } from './CredentialsFileProvider';
-import { ExecutionContextService, ExecutionMode } from './ExecutionContextService';
-import { BootstrapPasswordServiceImpl } from './BootstrapPasswordServiceImpl';
-import { PKCS12EncryptionServiceImpl } from './PKCS12EncryptionServiceImpl';
+import { getBrowserBasedCredentialsFilePath, getCiCredentialsFilePath } from './CredentialsFileProvider';
+import { getExecutionContextInfo } from './ExecutionContextService';
+import { validatePassword } from './BootstrapPasswordServiceImpl';
+import { decryptCredentials } from './PKCS12EncryptionServiceImpl';
 import { CREDENTIALS } from '../translation/TranslationKeys';
 import { translationService } from '../translation/TranslationService';
-
-export interface ReadCredentialsResult {
-	mode: 'Browser based' | 'CI' | 'Fallback';
-	executionMode: ExecutionMode;
-	credentialsFile: string;
-	passkeySource: string;
-	passkey: string;
-	content: string;
-}
+import {
+	SUITECLOUD_AUTH_MODE_LABELS,
+	SUITECLOUD_AUTH_EXECUTION_MODE,
+	type ReadCredentialsOptions,
+	type ReadCredentialsResult,
+} from './SuiteCloudAuthTypes';
 
 /** Diagnostic read only: no passkey generation, rotation, or repository writes. */
-export class AccountCredentialsRepositoryImpl {
-	private readonly passwordService: BootstrapPasswordServiceImpl = new BootstrapPasswordServiceImpl();
+export async function readEncryptedFileContent({ env, userHome, secureStorage }: ReadCredentialsOptions = {},): Promise<ReadCredentialsResult> {
+	const { executionMode, passkey, passkeySource } = await getExecutionContextInfo(env, secureStorage);
 
-	constructor(
-		private readonly executionContextService = new ExecutionContextService(),
-		private readonly credentialsFileProvider = new CredentialsFileProvider(),
-		private readonly encryptionService = new PKCS12EncryptionServiceImpl(),
-	) {}
+	const credentialsFile = (executionMode === SUITECLOUD_AUTH_EXECUTION_MODE.CI || executionMode === SUITECLOUD_AUTH_EXECUTION_MODE.AUTH_CI_SETUP)
+		? getCiCredentialsFilePath(userHome)
+		: getBrowserBasedCredentialsFilePath(userHome);
 
-	async readEncryptedFileContent(): Promise<ReadCredentialsResult> {
-		const { executionMode, passkey, passkeySource } = await this.executionContextService.getExecutionContextInfo();
-		const isCI = executionMode === ExecutionMode.CI || executionMode === ExecutionMode.AUTH_CI_SETUP;
-		const credentialsFile = this.credentialsFileProvider.getCredentialsFileName(!isCI);
-		this.passwordService.validatePassword(passkey, credentialsFile, passkeySource);
-		let encrypted: Buffer;
-		try {
-			encrypted = await readFile(credentialsFile);
-		} catch {
-			throw new Error(translationService.getMessage(CREDENTIALS.ERROR.READ_FILE, credentialsFile));
-		}
-		let content: string;
-		try {
-			content = await this.encryptionService.decrypt(encrypted, passkey);
-		} catch {
-			throw new Error(translationService.getMessage(CREDENTIALS.ERROR.DECRYPT_FILE, credentialsFile));
-		}
-		return {
-			mode: isCI ? 'CI' : executionMode === ExecutionMode.DEV_MACHINE ? 'Browser based' : 'Fallback',
-			executionMode, credentialsFile, passkeySource, passkey, content,
-		};
+	validatePassword(passkey, credentialsFile, passkeySource);
+
+	let encrypted: Buffer;
+	try {
+		encrypted = await readFile(credentialsFile);
+	} catch {
+		throw new Error(translationService.getMessage(CREDENTIALS.ERROR.READ_FILE, credentialsFile));
 	}
+
+	let content: string;
+	try {
+		content = await decryptCredentials(encrypted, passkey);
+	} catch {
+		throw new Error(translationService.getMessage(CREDENTIALS.ERROR.DECRYPT_FILE, credentialsFile));
+	}
+	return {
+		mode: SUITECLOUD_AUTH_MODE_LABELS[executionMode],
+		executionMode, credentialsFile, passkeySource, passkey, content,
+	};
 }

@@ -5,14 +5,14 @@
 'use strict';
 
 const BaseAction = require('../../base/BaseAction');
-const { AccountCredentialsRepositoryImpl } = require('@oracle/suitecloud-sdk-core').services;
+const { readEncryptedFileContent } = require('@oracle/suitecloud-sdk-core').services;
 const { ActionResult } = require('../../../services/actionresult/ActionResult');
 const { toErrorMessages } = require('../../../utils/ErrorMessageUtils');
 
 module.exports = class ReadCredentialsAction extends BaseAction {
 	async execute() {
 		try {
-			const data = await new AccountCredentialsRepositoryImpl().readEncryptedFileContent();
+			const data = await readEncryptedFileContent();
 			return ActionResult.Builder.withData(data).build();
 		} catch (error) {
 			return ActionResult.Builder.withErrors(toErrorMessages(error)).build();

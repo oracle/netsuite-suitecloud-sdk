@@ -2,17 +2,20 @@
  ** Copyright (c) 2026 Oracle and/or its affiliates. All rights reserved.
  ** Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl.
  */
-import { execFile } from 'node:child_process';
+import { execFile, type ExecFileException } from 'node:child_process';
 import type { AsyncEntry } from '@napi-rs/keyring';
 import { CREDENTIALS } from '../translation/TranslationKeys';
 import { translationService } from '../translation/TranslationService';
+import { LINUX_SECRET_SERVICE, SECURE_STORAGE, SECURE_STORAGE_COMMAND_OPTIONS } from './SuiteCloudAuthTypes';
 
-const SERVICE = 'Oracle Netsuite: Account Credentials';
-const ACCOUNT = 'BootStrapMaterial';
-const SECRET_SERVICE = 'org.freedesktop.secrets';
+// Interface used mostly for injecting mocked services when testing
+export interface SecureStorageService {
+	isAvailable(): Promise<boolean>;
+	getCredentialsPasskey(): Promise<string | null>;
+}
 
 /** Reads the same OS credential as Java's credential-secure-storage library. */
-export class SecureStorageServiceImpl {
+export class SecureStorageServiceImpl implements SecureStorageService {
 	private secretStore?: AsyncEntry;
 
 	constructor(private readonly platform: NodeJS.Platform = process.platform) {}
@@ -24,16 +27,20 @@ export class SecureStorageServiceImpl {
 				return true;
 			}
 			// Java requires an existing, unlocked default Secret Service collection.
-			const alias = await this.run('gdbus', ['call', '--session', '--dest', SECRET_SERVICE,
-				'--object-path', '/org/freedesktop/secrets', '--method', `${SECRET_SERVICE}.Service.ReadAlias`, 'default']);
-			const collection = alias.match(/objectpath '([^']+)'/)?.[1];
-			if (!collection || collection === '/') {
+			const alias = await this.run(LINUX_SECRET_SERVICE.DBUS_COMMAND, [
+				...LINUX_SECRET_SERVICE.DBUS_ARGS,
+				...LINUX_SECRET_SERVICE.READ_DEFAULT_ALIAS_ARGS,
+			]);
+			const collection = alias.match(LINUX_SECRET_SERVICE.COLLECTION_PATH_PATTERN)?.[1];
+			if (!collection || collection === LINUX_SECRET_SERVICE.MISSING_COLLECTION_PATH) {
 				return false;
 			}
-			const locked = await this.run('gdbus', ['call', '--session', '--dest', SECRET_SERVICE,
-				'--object-path', collection, '--method', 'org.freedesktop.DBus.Properties.Get',
-				`${SECRET_SERVICE}.Collection`, 'Locked']);
-			return locked.trim() === '(<false>,)';
+			const locked = await this.run(LINUX_SECRET_SERVICE.DBUS_COMMAND, [
+				...LINUX_SECRET_SERVICE.DBUS_ARGS,
+				'--object-path', collection,
+				...LINUX_SECRET_SERVICE.READ_LOCKED_PROPERTY_ARGS,
+			]);
+			return locked.trim() === LINUX_SECRET_SERVICE.UNLOCKED_RESPONSE;
 		} catch {
 			return false;
 		}
@@ -44,10 +51,10 @@ export class SecureStorageServiceImpl {
 			if (this.platform === 'linux') {
 				// Java uses custom attributes, rather than keyring-rs's service/user attributes.
 				try {
-					const value = await this.run('secret-tool', ['lookup', 'Type', 'Credential', 'Key', SERVICE, 'Account', ACCOUNT]);
-					return value.replace(/\r?\n$/, '');
+					const value = await this.run(LINUX_SECRET_SERVICE.LOOKUP_COMMAND, LINUX_SECRET_SERVICE.LOOKUP_ARGS);
+					return value.replace(LINUX_SECRET_SERVICE.LOOKUP_TRAILING_NEWLINE, '');
 				} catch (error) {
-					if ((error as { code?: number | string }).code === 1) {
+					if ((error as ExecFileException).code === LINUX_SECRET_SERVICE.LOOKUP_NOT_FOUND_EXIT_CODE) {
 						return null;
 					}
 					throw error;
@@ -60,22 +67,22 @@ export class SecureStorageServiceImpl {
 	}
 
 	private getSecretStore(): AsyncEntry {
-		if (!['darwin', 'linux', 'win32'].includes(this.platform)) {
+		if (!SECURE_STORAGE.SUPPORTED_PLATFORMS.includes(this.platform)) {
 			throw new Error(translationService.getMessage(CREDENTIALS.ERROR.STORAGE_UNAVAILABLE));
 		}
 		if (!this.secretStore) {
 			// Load native binaries only when this command needs OS storage; never select Linux's kernel keyring.
 			const { AsyncEntry } = require('@napi-rs/keyring') as typeof import('@napi-rs/keyring');
 			this.secretStore = this.platform === 'win32'
-				? AsyncEntry.withTarget(SERVICE, SERVICE, ACCOUNT)
-				: new AsyncEntry(SERVICE, ACCOUNT, { linux: { store: 'secret-service' } });
+				? AsyncEntry.withTarget(SECURE_STORAGE.SERVICE, SECURE_STORAGE.SERVICE, SECURE_STORAGE.ACCOUNT)
+				: new AsyncEntry(SECURE_STORAGE.SERVICE, SECURE_STORAGE.ACCOUNT, { linux: { store: LINUX_SECRET_SERVICE.STORE } });
 		}
 		return this.secretStore;
 	}
 
-	private run(command: string, args: string[]): Promise<string> {
+	private run(command: string, args: readonly string[]): Promise<string> {
 		return new Promise((resolve, reject) => {
-			execFile(command, args, { encoding: 'utf8', timeout: 15000, maxBuffer: 4096 },
+			execFile(command, args, SECURE_STORAGE_COMMAND_OPTIONS,
 				(error, stdout) => error ? reject(error) : resolve(stdout));
 		});
 	}
