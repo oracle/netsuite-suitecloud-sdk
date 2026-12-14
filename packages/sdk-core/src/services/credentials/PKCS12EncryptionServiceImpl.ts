@@ -5,7 +5,7 @@
 import * as asn1js from 'asn1js';
 import { webcrypto } from 'node:crypto';
 import {
-	ContentInfo, CryptoEngine,
+	AlgorithmIdentifier, ContentInfo, CryptoEngine, DigestInfo, MacData,
 	EncryptedContentInfo, PFX, PKCS8ShroudedKeyBag, PrivateKeyInfo, SecretBag, SafeBag, SafeContents, PBES2Params, PBKDF2Params,
 } from 'pkijs';
 import { CREDENTIALS } from '../translation/TranslationKeys';
@@ -64,4 +64,33 @@ export async function decryptCredentials(contents: Buffer, passkey: string): Pro
 		throw new Error(translationService.getMessage(CREDENTIALS.ERROR.UNSUPPORTED_FORMAT));
 	}
 	return Buffer.from(Buffer.from(secret.privateKey.getValue()).toString('ascii'), 'base64').toString('utf8');
+}
+
+/** Replaces only the container MAC. The authenticated safe and its credential entry stay intact. */
+export async function replaceCredentialsMac(contents: Buffer, passkey: string): Promise<Buffer> {
+	const pfx = PFX.fromBER(Uint8Array.from(contents).buffer);
+	const data = pfx.authSafe.content;
+	if (pfx.authSafe.contentType !== ContentInfo.DATA || !(data instanceof asn1js.OctetString)) {
+		throw new Error(translationService.getMessage(CREDENTIALS.ERROR.UNSUPPORTED_FORMAT));
+	}
+
+	const hashAlgorithm = 'SHA-256';
+	const iterations = 10_000;
+	const salt = webcrypto.getRandomValues(new Uint8Array(20));
+	const digest = await cryptoEngine.stampDataWithPassword({
+		password: new TextEncoder().encode(passkey).buffer,
+		hashAlgorithm,
+		salt: salt.buffer,
+		iterationCount: iterations,
+		contentToStamp: data.getValue(),
+	});
+	pfx.macData = new MacData({
+		mac: new DigestInfo({
+			digestAlgorithm: new AlgorithmIdentifier({ algorithmId: cryptoEngine.getOIDByAlgorithm({ name: hashAlgorithm }, true) }),
+			digest: new asn1js.OctetString({ valueHex: digest }),
+		}),
+		macSalt: new asn1js.OctetString({ valueHex: salt.buffer }),
+		iterations,
+	});
+	return Buffer.from(pfx.toSchema().toBER(false));
 }

@@ -46,6 +46,7 @@ export interface ExecutionContextInfo {
 }
 
 export interface ReadCredentialsOptions {
+	rotatePasskey?: boolean;
 	env?: NodeJS.ProcessEnv;
 	userHome?: string;
 	secureStorage?: SecureStorageService;
@@ -68,6 +69,8 @@ export const SECURE_STORAGE = {
 
 const SECRET_SERVICE = 'org.freedesktop.secrets';
 
+const LINUX_CREDENTIAL_ATTRIBUTES = ['Type', 'Credential', 'Key', SECURE_STORAGE.SERVICE, 'Account', SECURE_STORAGE.ACCOUNT] as const;
+
 export const LINUX_SECRET_SERVICE = {
 	STORE: 'secret-service',
 	DBUS_COMMAND: 'gdbus',
@@ -82,7 +85,10 @@ export const LINUX_SECRET_SERVICE = {
 	MISSING_COLLECTION_PATH: '/',
 	UNLOCKED_RESPONSE: '(<false>,)',
 	LOOKUP_COMMAND: 'secret-tool',
-	LOOKUP_ARGS: ['lookup', 'Type', 'Credential', 'Key', SECURE_STORAGE.SERVICE, 'Account', SECURE_STORAGE.ACCOUNT],
+	LOOKUP_ARGS: ['lookup', ...LINUX_CREDENTIAL_ATTRIBUTES],
+	// Preserve the schema that Java's libsecret provider uses to find the stored credential.
+	STORE_ARGS: ['store', '--label', SECURE_STORAGE.SERVICE, ...LINUX_CREDENTIAL_ATTRIBUTES,
+		'xdg:schema', 'Credential Secure Storage (libsecret)'],
 	LOOKUP_NOT_FOUND_EXIT_CODE: 1,
 	LOOKUP_TRAILING_NEWLINE: /\r?\n$/,
 } as const;

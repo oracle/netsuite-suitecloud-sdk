@@ -28,7 +28,8 @@ public class JavaCredentials {
             }
         } else {
             try (var input = Files.newInputStream(Path.of(args[1]))) {
-                store.load(input, PASSKEY.toCharArray());
+                String passkey = args.length > 2 ? args[2] : PASSKEY;
+                store.load(input, passkey.toCharArray());
             }
             var entry = (KeyStore.SecretKeyEntry) store.getEntry(ALIAS, entryPassword);
             System.out.println(new String(Base64.getDecoder().decode(entry.getSecretKey().getEncoded()), StandardCharsets.UTF_8));

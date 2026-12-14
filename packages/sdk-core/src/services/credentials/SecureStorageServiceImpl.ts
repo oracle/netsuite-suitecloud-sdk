@@ -12,9 +12,10 @@ import { LINUX_SECRET_SERVICE, SECURE_STORAGE, SECURE_STORAGE_COMMAND_OPTIONS } 
 export interface SecureStorageService {
 	isAvailable(): Promise<boolean>;
 	getCredentialsPasskey(): Promise<string | null>;
+	setCredentialsPasskey(passkey: string): Promise<void>;
 }
 
-/** Reads the same OS credential as Java's credential-secure-storage library. */
+/** Accesses the same OS credential as Java's credential-secure-storage library. */
 export class SecureStorageServiceImpl implements SecureStorageService {
 	private secretStore?: AsyncEntry;
 
@@ -66,6 +67,18 @@ export class SecureStorageServiceImpl implements SecureStorageService {
 		}
 	}
 
+	async setCredentialsPasskey(passkey: string): Promise<void> {
+		try {
+			if (this.platform === 'linux') {
+				await this.run(LINUX_SECRET_SERVICE.LOOKUP_COMMAND, LINUX_SECRET_SERVICE.STORE_ARGS, passkey);
+			} else {
+				await this.getSecretStore().setPassword(passkey);
+			}
+		} catch {
+			throw new Error(translationService.getMessage(CREDENTIALS.ERROR.WRITE_STORAGE));
+		}
+	}
+
 	private getSecretStore(): AsyncEntry {
 		if (!SECURE_STORAGE.SUPPORTED_PLATFORMS.includes(this.platform)) {
 			throw new Error(translationService.getMessage(CREDENTIALS.ERROR.STORAGE_UNAVAILABLE));
@@ -80,10 +93,16 @@ export class SecureStorageServiceImpl implements SecureStorageService {
 		return this.secretStore;
 	}
 
-	private run(command: string, args: readonly string[]): Promise<string> {
+	private run(command: string, args: readonly string[], input?: string): Promise<string> {
 		return new Promise((resolve, reject) => {
-			execFile(command, args, SECURE_STORAGE_COMMAND_OPTIONS,
+			const child = execFile(command, args, SECURE_STORAGE_COMMAND_OPTIONS,
 				(error, stdout) => error ? reject(error) : resolve(stdout));
+			if (input !== undefined) {
+				// Pass the secret via stdin so it is absent from the process argument list.
+				// Wait for the process to exit before reporting a failure and allowing rollback.
+				child.stdin!.once('error', () => undefined);
+				child.stdin!.end(input);
+			}
 		});
 	}
 }

@@ -5,6 +5,7 @@
 'use strict';
 
 const fs = require('node:fs');
+const fsPromises = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
@@ -133,8 +134,10 @@ test('the actual CLI resolves browser, fallback, CI and setup files using only s
 	fs.writeFileSync(preload, `
 		require('node:os').homedir = () => process.env.TEST_CREDENTIALS_HOME;
 		const core = require(${JSON.stringify(path.join(cliRoot, '../../node_modules/@oracle/suitecloud-sdk-core'))});
+		let storedPasskey = ${JSON.stringify(passkey)};
 		core.services.SecureStorageServiceImpl.prototype.isAvailable = async () => !process.env.SUITECLOUD_FALLBACK_PASSKEY;
-		core.services.SecureStorageServiceImpl.prototype.getCredentialsPasskey = async () => ${JSON.stringify(passkey)};
+		core.services.SecureStorageServiceImpl.prototype.getCredentialsPasskey = async () => storedPasskey;
+		core.services.SecureStorageServiceImpl.prototype.setCredentialsPasskey = async value => { storedPasskey = value; };
 		require(${JSON.stringify(path.join(cliRoot, 'src/SdkExecutor'))}).prototype.execute = () => { throw new Error('Unexpected Java SDK execution'); };
 		require(${JSON.stringify(path.join(cliRoot, 'src/services/EnvironmentInformationService'))}).prototype.getInstalledJavaVersionString = () => 'synthetic';
 	`);
@@ -153,4 +156,91 @@ test('the actual CLI resolves browser, fallback, CI and setup files using only s
 		expect({ status: run.status, stderr: run.stderr }).toEqual({ status: 0, stderr: '' });
 		expect(JSON.parse(run.stdout)).toMatchObject({ mode, credentialsFile: file, passkey, content });
 	}
+
+	const cliArgs = ['--require', preload, path.join(cliRoot, 'src/suitecloud.js'), 'account:readcredentials', '--rotate-passkey'];
+	const rotatedHome = createRotationHome();
+	const rotatedFile = getBrowserBasedCredentialsFilePath(rotatedHome);
+	const rotatedRun = spawnSync(process.execPath, cliArgs,
+		{ encoding: 'utf8', env: { ...env, TEST_CREDENTIALS_HOME: rotatedHome }, cwd: directory, timeout: 15000 });
+	expect({ status: rotatedRun.status, stderr: rotatedRun.stderr }).toEqual({ status: 0, stderr: '' });
+	const rotated = JSON.parse(rotatedRun.stdout);
+	expect(rotated).toMatchObject({ mode: 'Browser based', credentialsFile: rotatedFile, content });
+	expect(rotated.passkey).not.toBe(passkey);
+	expect(execFileSync('java', [path.join(__dirname, 'fixtures/JavaCredentials.java'), 'read', rotatedFile, rotated.passkey],
+		{ encoding: 'utf8' }).trim()).toBe(content);
+	checkUnsupportedCliModes(cliArgs, env);
 }, 30000);
+
+function checkUnsupportedCliModes(cliArgs, env) {
+	for (const [mode, variables] of [
+		['CI', { SUITECLOUD_CI: '1', SUITECLOUD_CI_PASSKEY: passkey }],
+		['AUTH_CI_SETUP', { SUITECLOUD_CI_PASSKEY: passkey }],
+		['DEV_MACHINE_FALLBACK_PASSKEY', { SUITECLOUD_FALLBACK_PASSKEY: passkey }],
+	]) {
+		const run = spawnSync(process.execPath, cliArgs,
+			{ encoding: 'utf8', env: { ...env, ...variables }, cwd: directory, timeout: 15000 });
+		expect(run.status).toBe(1);
+		expect(run.stdout + run.stderr).toContain(`--rotate-passkey not supported in current execution context: ${mode}`);
+	}
+}
+
+function createRotationHome() {
+	const home = fs.mkdtempSync(path.join(directory, 'rotation-'));
+	const file = getBrowserBasedCredentialsFilePath(home);
+	fs.mkdirSync(path.dirname(file));
+	fs.copyFileSync(browserFile, file);
+	return home;
+}
+
+function mockWritableStorage() {
+	let currentPasskey = passkey;
+	return {
+		isAvailable: jest.fn().mockResolvedValue(true),
+		getCredentialsPasskey: jest.fn(async () => currentPasskey),
+		setCredentialsPasskey: jest.fn(async (value) => { currentPasskey = value; }),
+	};
+}
+
+test('rotates both the secure storage passkey and browser file without changing the credential content', async () => {
+	const userHome = createRotationHome();
+	const secureStorage = mockWritableStorage();
+	const options = { env: {}, userHome, secureStorage };
+	const result = await readEncryptedFileContent({ ...options, rotatePasskey: true });
+	expect(result.passkey).toMatch(/^[a-f0-9]{64}$/);
+	expect(result.passkey).not.toBe(passkey);
+	expect(secureStorage.setCredentialsPasskey).toHaveBeenCalledTimes(1);
+	expect(await readEncryptedFileContent(options)).toEqual(result);
+	const bytes = fs.readFileSync(result.credentialsFile);
+	await expect(decryptCredentials(bytes, passkey)).rejects.toThrow();
+	expect(fs.existsSync(`${result.credentialsFile}.rotate.lock`)).toBe(false);
+});
+
+test('restores the original passkey if replacing the browser file fails', async () => {
+	const userHome = createRotationHome();
+	const secureStorage = mockWritableStorage();
+	const file = getBrowserBasedCredentialsFilePath(userHome);
+	const original = fs.readFileSync(file);
+	jest.spyOn(fsPromises, 'rename').mockRejectedValueOnce(new Error('Synthetic rename error'));
+	await expect(readEncryptedFileContent({ env: {}, userHome, secureStorage, rotatePasskey: true }))
+		.rejects.toThrow('The original passkey remains active.');
+	expect(secureStorage.setCredentialsPasskey).toHaveBeenCalledTimes(2);
+	expect(await secureStorage.getCredentialsPasskey()).toBe(passkey);
+	expect(fs.readFileSync(file)).toEqual(original);
+	expect(fs.existsSync(`${file}.rotate.lock`)).toBe(false);
+});
+
+test('keeps the staged file when the previous passkey cannot be restored', async () => {
+	const userHome = createRotationHome();
+	const secureStorage = mockWritableStorage();
+	const file = getBrowserBasedCredentialsFilePath(userHome);
+	const original = fs.readFileSync(file);
+	jest.spyOn(fsPromises, 'rename').mockImplementationOnce(async () => {
+		secureStorage.setCredentialsPasskey.mockRejectedValueOnce(new Error('Synthetic rollback error'));
+		throw new Error('Synthetic rename error');
+	});
+	await expect(readEncryptedFileContent({ env: {}, userHome, secureStorage, rotatePasskey: true }))
+		.rejects.toThrow('Unable to restore the original passkey');
+	expect(fs.readFileSync(file)).toEqual(original);
+	const staged = fs.readFileSync(path.join(`${file}.rotate.lock`, 'credentials.p12'));
+	await expect(decryptCredentials(staged, await secureStorage.getCredentialsPasskey())).resolves.toBe(content);
+});

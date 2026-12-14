@@ -4,7 +4,15 @@
 		"description": "Prints the selected credentials file, execution mode, passkey, and decrypted content. Output includes secrets.",
 		"isSetupRequired": false,
 		"forceInteractiveMode": false,
-		"options": {}
+		"options": {
+			"rotatePasskey": {
+				"name": "rotate-passkey",
+				"description": "Rotates the browser-based credentials passkey in OS secure storage and updates the credentials file.",
+				"type": "FLAG",
+				"mandatory": false,
+				"disableInIntegrationMode": false
+			}
+		}
 	},
 	"account:setup": {
 		"name": "account:setup",

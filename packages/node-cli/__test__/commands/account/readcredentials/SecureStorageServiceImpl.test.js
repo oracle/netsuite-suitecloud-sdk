@@ -17,7 +17,7 @@ let entry;
 
 beforeEach(() => {
 	jest.resetAllMocks();
-	entry = { getPassword: jest.fn().mockResolvedValue(passkey) };
+	entry = { getPassword: jest.fn().mockResolvedValue(passkey), setPassword: jest.fn().mockResolvedValue(undefined) };
 	AsyncEntry.mockImplementation(() => entry);
 	AsyncEntry.withTarget = jest.fn().mockReturnValue(entry);
 	execFile.mockImplementation((_command, args, _options, callback) => {
@@ -77,4 +77,28 @@ test('an unavailable native backend is unavailable, and a denied secret read sta
 	expect(await storage.isAvailable()).toBe(true);
 	await expect(storage.getCredentialsPasskey()).rejects.toThrow('Unable to read');
 	await storage.getCredentialsPasskey().catch(error => expect(error.message).not.toContain(passkey));
+});
+
+test.each(['darwin', 'win32'])('updates the native credential on %s', async platform => {
+	await new SecureStorageServiceImpl(platform).setCredentialsPasskey(passkey);
+	expect(entry.setPassword).toHaveBeenCalledWith(passkey);
+	expect(execFile).not.toHaveBeenCalled();
+});
+
+test('Linux updates the Java credential by sending the passkey on stdin', async () => {
+	const stdin = {
+		once: jest.fn(),
+		end: jest.fn(),
+	};
+	execFile.mockImplementation((_command, _args, _options, callback) => {
+		queueMicrotask(() => callback(null, ''));
+		return { stdin };
+	});
+	await new SecureStorageServiceImpl('linux').setCredentialsPasskey(passkey);
+	expect(execFile).toHaveBeenCalledWith('secret-tool', [
+		'store', '--label', service, 'Type', 'Credential', 'Key', service, 'Account', account,
+		'xdg:schema', 'Credential Secure Storage (libsecret)',
+	], expect.objectContaining({ timeout: 15000 }), expect.any(Function));
+	expect(stdin.end).toHaveBeenCalledWith(passkey);
+	expect(entry.setPassword).not.toHaveBeenCalled();
 });

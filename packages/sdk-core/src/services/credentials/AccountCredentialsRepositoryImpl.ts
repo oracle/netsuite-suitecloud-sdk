@@ -5,6 +5,8 @@
 import { readFile } from 'node:fs/promises';
 import { getBrowserBasedCredentialsFilePath, getCiCredentialsFilePath } from './CredentialsFileProvider';
 import { getExecutionContextInfo } from './ExecutionContextService';
+import { rotateBrowserPasskey } from './CredentialsPasskeyRotation';
+import { SecureStorageServiceImpl } from './SecureStorageServiceImpl';
 import { validatePassword } from './BootstrapPasswordServiceImpl';
 import { decryptCredentials } from './PKCS12EncryptionServiceImpl';
 import { CREDENTIALS } from '../translation/TranslationKeys';
@@ -16,9 +18,15 @@ import {
 	type ReadCredentialsResult,
 } from './SuiteCloudAuthTypes';
 
-/** Diagnostic read only: no passkey generation, rotation, or repository writes. */
-export async function readEncryptedFileContent({ env, userHome, secureStorage }: ReadCredentialsOptions = {},): Promise<ReadCredentialsResult> {
+/** Reads the selected credentials and optionally rotates the browser passkey. */
+export async function readEncryptedFileContent(
+	{ env, userHome, secureStorage = new SecureStorageServiceImpl(), rotatePasskey = false }: ReadCredentialsOptions = {},
+): Promise<ReadCredentialsResult> {
 	const { executionMode, passkey, passkeySource } = await getExecutionContextInfo(env, secureStorage);
+
+	if (rotatePasskey && executionMode !== SUITECLOUD_AUTH_EXECUTION_MODE.DEV_MACHINE) {
+		throw new Error(translationService.getMessage(CREDENTIALS.ERROR.ROTATION_UNSUPPORTED_CONTEXT, executionMode));
+	}
 
 	const credentialsFile = (executionMode === SUITECLOUD_AUTH_EXECUTION_MODE.CI || executionMode === SUITECLOUD_AUTH_EXECUTION_MODE.AUTH_CI_SETUP)
 		? getCiCredentialsFilePath(userHome)
@@ -39,8 +47,9 @@ export async function readEncryptedFileContent({ env, userHome, secureStorage }:
 	} catch {
 		throw new Error(translationService.getMessage(CREDENTIALS.ERROR.DECRYPT_FILE, credentialsFile));
 	}
+	const currentPasskey = rotatePasskey ? await rotateBrowserPasskey(credentialsFile, encrypted, passkey, secureStorage) : passkey;
 	return {
 		mode: SUITECLOUD_AUTH_MODE_LABELS[executionMode],
-		executionMode, credentialsFile, passkeySource, passkey, content,
+		executionMode, credentialsFile, passkeySource, passkey: currentPasskey, content,
 	};
 }

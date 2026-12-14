@@ -11,6 +11,7 @@ function mockSecureStorage(available = true) {
 	return {
 		isAvailable: jest.fn().mockResolvedValue(available),
 		getCredentialsPasskey: jest.fn().mockResolvedValue(passkey),
+		setCredentialsPasskey: jest.fn(),
 	};
 }
 

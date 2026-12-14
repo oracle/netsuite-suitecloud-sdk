@@ -1,4 +1,10 @@
 {
+  "CREDENTIALS_ERROR_WRITE_STORAGE": "Unable to update the credentials passkey in OS secure storage.",
+  "CREDENTIALS_ERROR_ROTATION_UNSUPPORTED_CONTEXT": "--rotate-passkey not supported in current execution context: {0}",
+  "CREDENTIALS_ERROR_ROTATION_STAGE": "Unable to create the passkey rotation directory \"{0}\". Check permissions and whether a rotation is already in progress.",
+  "CREDENTIALS_ERROR_ROTATION_CHANGED": "The credentials or passkey changed during rotation of \"{0}\". Run the command again.",
+  "CREDENTIALS_ERROR_ROTATION_FAILED": "Unable to rotate the passkey for \"{0}\". The original passkey remains active.",
+  "CREDENTIALS_ERROR_ROTATION_RECOVERY": "Unable to restore the original passkey in OS secure storage. The staged credentials file is available at \"{0}\".",
   "CREDENTIALS_ERROR_UNSUPPORTED_FORMAT": "The credentials file has an unsupported PKCS#12 structure or algorithm.",
   "CREDENTIALS_ERROR_STORAGE_UNAVAILABLE": "OS secure storage is unavailable. Unlock or configure the credential store, or set SUITECLOUD_FALLBACK_PASSKEY. Linux requires Secret Service and gdbus.",
   "CREDENTIALS_ERROR_READ_STORAGE": "Unable to read the credentials passkey from OS secure storage. Check access to the credential store. Linux also requires secret-tool for existing Java entries.",
