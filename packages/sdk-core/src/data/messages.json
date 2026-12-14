@@ -1,4 +1,13 @@
 {
+  "CREDENTIALS_ERROR_UNSUPPORTED_FORMAT": "The credentials file has an unsupported PKCS#12 structure or algorithm.",
+  "CREDENTIALS_ERROR_STORAGE_UNAVAILABLE": "OS secure storage is unavailable. Unlock or configure the credential store, or set SUITECLOUD_FALLBACK_PASSKEY. Linux requires Secret Service and gdbus.",
+  "CREDENTIALS_ERROR_READ_STORAGE": "Unable to read the credentials passkey from OS secure storage. Check access to the credential store. Linux also requires secret-tool for existing Java entries.",
+  "CREDENTIALS_ERROR_FALLBACK_WITH_STORAGE": "OS secure storage is available. Unset SUITECLOUD_FALLBACK_PASSKEY to use it.",
+  "CREDENTIALS_ERROR_INVALID_CONTEXT": "The authentication environment is inconsistent. Check SUITECLOUD_CI, SUITECLOUD_CI_PASSKEY, and SUITECLOUD_FALLBACK_PASSKEY against the Java execution-mode rules.",
+  "CREDENTIALS_ERROR_MISSING_PASSKEY": "No passkey was found in {1} for credentials file \"{0}\". Restore the original passkey.",
+  "CREDENTIALS_ERROR_INVALID_PASSKEY": "The passkey in {0} must contain 32 to 100 letters or digits.",
+  "CREDENTIALS_ERROR_READ_FILE": "Unable to read credentials file \"{0}\". Check that the selected file exists and is readable.",
+  "CREDENTIALS_ERROR_DECRYPT_FILE": "Unable to decrypt credentials file \"{0}\". Check the original passkey and file integrity. This reader supports Java PBES2 credential entries.",
   "CONFIGURATION_ERROR_DESTINATION_OUTSIDE_PROJECT": "Account configuration must be imported into the AccountConfiguration folder within the project.",
   "CONFIGURATION_ERROR_PROJECT_FOLDER_REQUIRED": "A project folder is required for configuration import.",
   "CONFIGURATION_ERROR_UNKNOWN_SERVER_RESPONSE": "Unable to recognize the response from server.",

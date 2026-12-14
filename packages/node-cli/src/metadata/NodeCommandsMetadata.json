@@ -1,4 +1,11 @@
 {
+	"account:readcredentials": {
+		"name": "account:readcredentials",
+		"description": "Prints the selected credentials file, execution mode, passkey, and decrypted content. Output includes secrets.",
+		"isSetupRequired": false,
+		"forceInteractiveMode": false,
+		"options": {}
+	},
 	"account:setup": {
 		"name": "account:setup",
 		"alias": "sa",

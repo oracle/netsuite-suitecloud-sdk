@@ -22,3 +22,4 @@ packages/sdk-core/*.tsbuildinfo
 
 # config
 **/core/sdksetup/config*.json
+/.run/dry-run com.netsuite.updatebackfillorders.run.xml

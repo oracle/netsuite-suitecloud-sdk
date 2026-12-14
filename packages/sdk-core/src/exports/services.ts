@@ -18,3 +18,11 @@ export type {
 	ManifestApplicationDependency,
 	ManifestBundleDependency,
 } from '../services/project/SuiteCloudControlFileTypes';
+
+export { AccountCredentialsRepositoryImpl } from '../services/credentials/AccountCredentialsRepositoryImpl';
+export type { ReadCredentialsResult } from '../services/credentials/AccountCredentialsRepositoryImpl';
+export { ExecutionContextService, ExecutionMode } from '../services/credentials/ExecutionContextService';
+export { OSKeyServiceImpl } from '../services/credentials/OSKeyServiceImpl';
+export { SecureStorageServiceImpl } from '../services/credentials/SecureStorageServiceImpl';
+export { CredentialsFileProvider } from '../services/credentials/CredentialsFileProvider';
+export { PKCS12EncryptionServiceImpl } from '../services/credentials/PKCS12EncryptionServiceImpl';

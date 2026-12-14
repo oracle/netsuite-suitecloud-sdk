@@ -1,5 +1,10 @@
 [
 	{
+		"commandName": "account:readcredentials",
+		"supportsInteractiveMode": false,
+		"generator": "./commands/account/readcredentials/ReadCredentialsCommand"
+	},
+	{
 		"commandName": "account:manageauth",
 		"supportsInteractiveMode": true,
 		"generator": "./commands/account/manageauth/ManageAccountCommand"
