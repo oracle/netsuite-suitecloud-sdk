@@ -34,7 +34,7 @@
     "./package.json": "./package.json"
   },
   "peerDependencies": {
-    "@napi-rs/keyring": "2.1.2"
+    "@napi-rs/keyring": "2.1.3"
   },
   "peerDependenciesMeta": {
     "@napi-rs/keyring": {
