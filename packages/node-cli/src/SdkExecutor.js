@@ -28,8 +28,9 @@ const CLOSE_EVENT = 'close';
 const UTF8 = 'utf8';
 
 module.exports = class SdkExecutor {
-	constructor(sdkPath, executionEnvironmentContext) {
+	constructor(sdkPath, executionEnvironmentContext, { headless = false } = {}) {
 		this._sdkPath = sdkPath;
+		this._headless = headless;
 
 		this._CLISettingsService = new CLISettingsService();
 		this._environmentInformationService = new EnvironmentInformationService();
@@ -97,6 +98,7 @@ module.exports = class SdkExecutor {
 			...this._getIntegrationModeArgs(executionContext),
 			...this._getClientPlatformArgs(),
 			...this._getCustomVmArgs(),
+			...(this._headless ? ['-Djava.awt.headless=true'] : []),
 			'-jar',
 			this._sdkPath,
 			executionContext.getCommand(),

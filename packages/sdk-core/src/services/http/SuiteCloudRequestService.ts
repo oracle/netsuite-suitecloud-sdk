@@ -24,7 +24,13 @@ export type SuiteCloudRequest = {
 	body?: Buffer;
 	timeoutMs: number;
 	timeoutMessage: string;
+	signal?: AbortSignal;
 };
+
+export function isTemporaryConnectionError(error: unknown): boolean {
+	const code = (error as NodeJS.ErrnoException | undefined)?.code;
+	return ['ECONNRESET', 'ECONNREFUSED', 'EHOSTUNREACH', 'ENETUNREACH', 'ETIMEDOUT', 'EAI_AGAIN', 'EPIPE'].includes(code ?? '');
+}
 
 /** Shared authenticated transport for SuiteCloud command services. */
 export function sendSuiteCloudRequest(input: SuiteCloudRequest): Promise<SuiteCloudHttpResponse> {
@@ -43,12 +49,14 @@ export function sendSuiteCloudRequest(input: SuiteCloudRequest): Promise<SuiteCl
 			method: input.method,
 			hostname: input.hostName,
 			port: 443,
+			...(input.signal && { signal: input.signal }),
 			path: input.path,
 			headers,
 		};
 
 		const request = requestSuiteCloudHttps(input.hostName, requestOptions, (response) => {
 			const chunks: Buffer[] = [];
+			response.on('error', reject);
 			response.on('data', (chunk: Buffer | Uint8Array | string) => chunks.push(Buffer.from(chunk)));
 			response.on('end', () => {
 				resolve({

@@ -127,3 +127,6 @@ export {
 	PROXY_START_VALIDATION_ERROR,
 	validateProxyStartPort,
 } from '../commands/proxy/start/ProxyStartHandler';
+
+export { executeFlashbackRestore, getFlashbackOperation, isFlashbackTimestamp, FLASHBACK_OPTIONS, FLASHBACK_STATUS_OPTIONS, FLASHBACK_STATUS_COMMAND } from '../commands/account/flashback/FlashbackRestoreExecutor';
+export type { FlashbackRestoreInput, FlashbackRestoreAccepted, FlashbackOperation } from '../commands/account/flashback/FlashbackRestoreExecutor';

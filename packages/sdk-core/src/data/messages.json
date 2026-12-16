@@ -102,5 +102,12 @@
   "UTILS_ZIPPER_ERROR_INVALID_EXTRACTION_LIMIT": "Invalid ZIP extraction limit: {0}.",
   "UTILS_ZIPPER_ERROR_READ_CONTENT_FAILED": "Unable to read content in {0}. Error: {1}",
   "UTILS_ZIPPER_ERROR_SYMBOLIC_LINK_NOT_SUPPORTED": "ZIP symbolic link entries are not supported: \"{0}\".",
-  "UTILS_ZIPPER_ERROR_TOO_MANY_ENTRIES": "ZIP archive contains too many entries: {0}."
+  "UTILS_ZIPPER_ERROR_TOO_MANY_ENTRIES": "ZIP archive contains too many entries: {0}.",
+  "FLASHBACK_ERROR_AUTH_REQUIRED": "Saved account credentials with an account ID are required for Flashback.",
+  "FLASHBACK_ERROR_ACCOUNT_CONFIRMATION": "The --account value must match the account ID for the selected --authid ({0}).",
+  "FLASHBACK_ERROR_TIMESTAMP_REQUIRED": "Specify a whole-second restore timestamp within the past 48 hours with an explicit UTC offset, for example 2026-11-04T10:00:00+0000.",
+  "FLASHBACK_ERROR_UNKNOWN_SUBMISSION": "Restore submission could not be confirmed. Do not resubmit until the request has been reconciled with the controller.",
+  "FLASHBACK_ERROR_OPERATION_ID": "Specify the operation ID returned by the restore submission.",
+  "FLASHBACK_ERROR_STATUS_LOOKUP": "Could not retrieve the restore operation status.",
+  "FLASHBACK_ERROR_HTTP_STATUS": "Flashback endpoint returned HTTP {0}."
 }

@@ -14,6 +14,7 @@ export {
 	resolveSdkDownloadProxyFromEnv,
 	validateProxyUri,
 } from '../http/SuiteCloudHttpsClient';
+export { isTemporaryConnectionError } from '../services/http/SuiteCloudRequestService';
 export type { ProxyConfiguration } from '../http/SuiteCloudHttpsClient';
 export {
 	getSuiteCloudRequestTelemetry,

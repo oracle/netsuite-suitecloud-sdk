@@ -93,5 +93,15 @@
 		"commandName": "object:create",
 		"supportsInteractiveMode": true,
 		"generator": "commands/object/create/CreateObjectCommand"
+	},
+	{
+		"commandName": "account:flashback",
+		"supportsInteractiveMode": true,
+		"generator": "commands/account/flashback/FlashbackCommand"
+	},
+	{
+		"commandName": "account:flashback:status",
+		"supportsInteractiveMode": false,
+		"generator": "commands/account/flashback/FlashbackCommand"
 	}
 ]

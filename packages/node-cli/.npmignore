@@ -9,5 +9,6 @@
 **/core/sdksetup/config*.json
 
 # node-cli specific
+/FLASHBACK_POC.md
 **/__test__/**
 **/__tests__/**

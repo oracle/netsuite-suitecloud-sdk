@@ -176,6 +176,17 @@ describe('CommandActionExecutor ExecuteAction():', function() {
 		expect(actionResult._status).toBe('SUCCESS');
 	});
 
+	it.each([true, false])('leaves interactive Flashback command examples to its output handler (success=%s)', async (success) => {
+		const metadata = require('../../src/metadata/NodeCommandsMetadata.json')['account:flashback'];
+		commandExecutor._commandsMetadataService.getCommandMetadataByName.mockReturnValue({ ...metadata, supportsInteractiveMode: true });
+		const builder = success ? ActionResult.Builder.withData({ accepted: true }) : ActionResult.Builder.withErrors(['Unconfirmed']);
+		const result = builder.withCommandParameters({ authid: 'qa', account: '123', timestamp: '2026-12-06T10:00:00Z' }).build();
+		jest.spyOn(commandExecutor, '_getCommand').mockReturnValue({ run: async () => result });
+		mockConsoleLogger.info.mockClear();
+		expect(await commandExecutor.executeAction({ commandName: metadata.name, runInInteractiveMode: true, arguments: {} })).toBe(result);
+		expect(mockConsoleLogger.info).not.toHaveBeenCalled();
+	});
+
 	it('should show progress while checking whether authorization must be refreshed', async () => {
 		const inspection = Promise.resolve({
 			isSuccess: () => true,

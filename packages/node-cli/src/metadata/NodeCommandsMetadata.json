@@ -44,5 +44,99 @@
 				"disableInIntegrationMode": false
 			}
 		}
+	},
+	"account:flashback": {
+		"name": "account:flashback",
+		"showNonInteractiveExample": false,
+		"description": "Submits an in-place database restore for an eligible QA or DEVELOPMENT NSN ATP account. Requires the Flashback endpoint and Administrator role.",
+		"isSetupRequired": false,
+		"forceInteractiveMode": false,
+		"options": {
+			"authid": {
+				"name": "authid",
+				"description": "Saved authentication ID for the account to restore.",
+				"type": "SINGLE",
+				"mandatory": true,
+				"disableInIntegrationMode": false
+			},
+			"timestamp": {
+				"name": "timestamp",
+				"description": "Exact restore point within the past 48 hours, at whole-second precision with a UTC offset. Use exactly one of --timestamp, --hoursago or --minutesago.",
+				"type": "SINGLE",
+				"mandatory": false,
+				"disableInIntegrationMode": false
+			},
+			"account": {
+				"name": "account",
+				"description": "ID of the account to restore. Must match the account in the saved authentication profile.",
+				"type": "SINGLE",
+				"mandatory": true,
+				"disableInIntegrationMode": false
+			},
+			"json": {
+				"name": "json",
+				"description": "Prints the accepted operation as JSON.",
+				"type": "FLAG",
+				"mandatory": false,
+				"disableInIntegrationMode": false
+			},
+			"minutesago": {
+				"name": "minutesago",
+				"description": "Whole minutes before the current UTC time reported by the NetSuite account host (1 to 2880). Use exactly one of --timestamp, --hoursago or --minutesago.",
+				"type": "SINGLE",
+				"mandatory": false,
+				"disableInIntegrationMode": false
+			},
+			"hoursago": {
+				"name": "hoursago",
+				"description": "Hours before the current UTC time reported by the NetSuite account host (greater than 0 and at most 48, including decimals). Use exactly one of --timestamp, --hoursago or --minutesago.",
+				"type": "SINGLE",
+				"mandatory": false,
+				"disableInIntegrationMode": false
+			}
+		}
+	},
+	"account:flashback:status": {
+		"name": "account:flashback:status",
+		"description": "Follows a restore until it finishes. Checks every 30 seconds. Press Ctrl+C to stop monitoring.",
+		"isSetupRequired": false,
+		"forceInteractiveMode": false,
+		"options": {
+			"authid": {
+				"name": "authid",
+				"description": "Saved authentication ID for the account that requested the restore.",
+				"type": "SINGLE",
+				"mandatory": true,
+				"disableInIntegrationMode": false
+			},
+			"once": {
+				"name": "once",
+				"description": "Check the current status once and exit.",
+				"type": "FLAG",
+				"mandatory": false,
+				"disableInIntegrationMode": false
+			},
+			"interval": {
+				"name": "interval",
+				"description": "Seconds between status checks (positive whole number, default 30).",
+				"type": "SINGLE",
+				"mandatory": false,
+				"disableInIntegrationMode": false
+			},
+			"operationid": {
+				"name": "operationid",
+				"description": "Operation ID returned when the restore was accepted.",
+				"type": "SINGLE",
+				"mandatory": true,
+				"disableInIntegrationMode": false
+			},
+			"json": {
+				"name": "json",
+				"description": "Prints the final status as JSON, or the current status with --once.",
+				"type": "FLAG",
+				"mandatory": false,
+				"disableInIntegrationMode": false
+			}
+		}
 	}
 }

@@ -126,13 +126,13 @@ async function getAuthIds(sdkPath) {
 		: ActionResult.Builder.withErrors(operationResult.errorMessages).build();
 }
 
-async function getAuthInfo(authId, sdkPath, executionEnvironmentContext) {
+async function getAuthInfo(authId, sdkPath, executionEnvironmentContext, cancelToken) {
 	const sdkExecutor = new SdkExecutor(sdkPath, executionEnvironmentContext);
 	const contextBuilder = SdkExecutionContext.Builder.forCommand(COMMANDS.MANAGEAUTH.SDK_COMMAND)
 		.integration()
 		.addParam(COMMANDS.MANAGEAUTH.PARAMS.INFO, authId);
 	const getAuthInfoContext = contextBuilder.build();
-	const operationResult = await sdkExecutor.execute(getAuthInfoContext);
+	const operationResult = await sdkExecutor.execute(getAuthInfoContext, cancelToken);
 	const sdkOperationResult = new SdkOperationResult(operationResult);
 	if (!sdkOperationResult.isSuccess()) {
 		return ActionResult.Builder.withErrors(sdkOperationResult.errorMessages).build();
@@ -231,14 +231,14 @@ async function selectAuthenticationCI(authId, sdkPath, projectFolder) {
  * @param {ExecutionEnvironmentContext} executionEnvironmentContext 
  * @returns {Promise<SdkOperationResult>}
  */
-async function checkIfReauthorizationIsNeeded(authid, sdkPath, executionEnvironmentContext) {
+async function checkIfReauthorizationIsNeeded(authid, sdkPath, executionEnvironmentContext, cancelToken) {
 	const sdkExecutor = new SdkExecutor(sdkPath, executionEnvironmentContext);
 	const inspectAuthContext = SdkExecutionContext.Builder
 		.forCommand(COMMANDS.INSPECT_AUTHORIZATION.SDK_COMMAND)
 		.addParam(COMMANDS.INSPECT_AUTHORIZATION.PARAMS.AUTH_ID, authid)
 		.integration()
 		.build();
-	const result = await sdkExecutor.execute(inspectAuthContext);
+	const result = await sdkExecutor.execute(inspectAuthContext, cancelToken);
 	return new SdkOperationResult(result);
 }
 
@@ -285,23 +285,23 @@ async function forceRefreshAuthorization(authid, sdkPath, executionEnvironmentCo
 	return new SdkOperationResult(result);
 }
 
-async function forceRefreshAuthorizationSilently(authid, sdkPath, executionEnvironmentContext) {
-	const sdkExecutor = new SdkExecutor(sdkPath, executionEnvironmentContext);
+async function forceRefreshAuthorizationSilently(authid, sdkPath, executionEnvironmentContext, cancelToken, sdkOptions) {
+	const sdkExecutor = new SdkExecutor(sdkPath, executionEnvironmentContext, sdkOptions);
 	const reauthorizeAuthContext = SdkExecutionContext.Builder
 		.forCommand(COMMANDS.FORCE_REFRESH_AUTHORIZATION.SDK_COMMAND)
 		.addParam(COMMANDS.FORCE_REFRESH_AUTHORIZATION.PARAMS.AUTH_ID, authid)
 		.integration()
 		.build();
-	const result = await sdkExecutor.execute(reauthorizeAuthContext);
+	const result = await sdkExecutor.execute(reauthorizeAuthContext, cancelToken);
 	return new SdkOperationResult(result);
 }
 
-async function getAuthCredentialsById(authId, sdkPath, executionEnvironmentContext) {
+async function getAuthCredentialsById(authId, sdkPath, executionEnvironmentContext, cancelToken, sdkOptions) {
 	if (!authId) {
 		throw NodeTranslationService.getMessage(SUITECLOUD_AUTH_PROXY_SERVICE.MISSING_AUTH_ID);
 	}
 
-	const authInfoResult = await getAuthInfo(authId, sdkPath, executionEnvironmentContext);
+	const authInfoResult = await getAuthInfo(authId, sdkPath, executionEnvironmentContext, cancelToken);
 	if (!authInfoResult.isSuccess()) {
 		throw authInfoResult.errorMessages;
 	}
@@ -311,7 +311,7 @@ async function getAuthCredentialsById(authId, sdkPath, executionEnvironmentConte
 		throw NodeTranslationService.getMessage(SUITECLOUD_AUTH_PROXY_SERVICE.NEED_TO_REAUTHENTICATE);
 	}
 
-	const refreshResult = await forceRefreshAuthorizationSilently(authId, sdkPath, executionEnvironmentContext);
+	const refreshResult = await forceRefreshAuthorizationSilently(authId, sdkPath, executionEnvironmentContext, cancelToken, sdkOptions);
 	if (!refreshResult.isSuccess()) {
 		throw refreshResult.errorMessages;
 	}
