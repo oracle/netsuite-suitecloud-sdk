@@ -45,6 +45,7 @@ import {
 	uniqueCustomObjects,
 } from '../ObjectCommandXml';
 import { executeListObjects } from '../list/ListObjectsExecutor';
+import { toAccountObjectType } from '../ObjectTypeAliases';
 import { importReferencedFiles } from './ReferencedFilesImporter';
 
 const IDE_ENDPOINT_PATH = '/app/ide/ide.nl';
@@ -201,7 +202,7 @@ async function resolveObjectsToImport(
 
 	if (typeof input.objectType === 'string' && input.objectType.toUpperCase() !== ALL_LITERAL) {
 		return scriptIds.map((scriptId) => ({
-			type: input.objectType.toLowerCase(),
+			type: toAccountObjectType(input.objectType),
 			scriptId,
 			appId: input.appId,
 		}));
