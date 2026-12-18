@@ -14,9 +14,6 @@ jest.mock('../../../sdk-core/build/commands/file/import/ImportFilesExecutor', ()
 jest.mock('../../../sdk-core/build/commands/object/ObjectFiles', () => ({
 	findObjectFileByScriptId: jest.fn(),
 }));
-jest.mock('../../../sdk-core/build/commands/object/ObjectCommandXml', () => ({
-	extractScriptFileReferences: jest.fn(),
-}));
 
 const { readFile } = require('node:fs/promises');
 const {
@@ -26,9 +23,6 @@ const {
 	findObjectFileByScriptId,
 } = require('../../../sdk-core/build/commands/object/ObjectFiles');
 const {
-	extractScriptFileReferences,
-} = require('../../../sdk-core/build/commands/object/ObjectCommandXml');
-const {
 	importReferencedFiles,
 } = require('../../../sdk-core/build/commands/object/import/ReferencedFilesImporter');
 
@@ -36,14 +30,32 @@ describe('ReferencedFilesImporter', () => {
 	beforeEach(() => {
 		jest.clearAllMocks();
 		findObjectFileByScriptId.mockResolvedValue('/tmp/customscript.xml');
-		readFile.mockResolvedValue('<customscript/>');
-		extractScriptFileReferences.mockReturnValue([
-			'/SuiteScripts/imported.js',
-			'/SuiteScripts/missing.js',
-		]);
+	});
+
+	it.each([
+		['eventsubscriber', '<scriptfilepath>[/SuiteScripts/event.js]</scriptfilepath>', ['/SuiteScripts/event.js']],
+		['toolset', '<scriptfile>[/SuiteScripts/tool.js]</scriptfile><rpcschema>[/SuiteScripts/tool.json]</rpcschema>',
+			['/SuiteScripts/tool.js', '/SuiteScripts/tool.json']],
+	])('requests the referenced files for %s', async (type, fields, filePaths) => {
+		readFile.mockResolvedValue('<' + type + '>' + fields + '</' + type + '>');
+		executeImportFiles.mockResolvedValue({ status: 'SUCCESS', data: { results: [] } });
+		const objectImport = {
+			customObject: { id: 'example', type },
+			referencedFileImportResult: { successfulImports: [], failedImports: [] },
+		};
+
+		await importReferencedFiles({ projectFolder: '/tmp/project' }, [objectImport]);
+
+		expect(executeImportFiles).toHaveBeenCalledTimes(1);
+		expect(executeImportFiles).toHaveBeenCalledWith(expect.objectContaining({ filePaths }));
 	});
 
 	it('records successful and failed referenced-file imports', async () => {
+		readFile.mockResolvedValue(
+			'<plugintype><scriptfile>[/SuiteScripts/imported.js]</scriptfile>' +
+			'<documentationfile>[/SuiteScripts/plugin.pdf]</documentationfile>' +
+			'<libraries><library><scriptFile>[/SuiteScripts/missing.js]</scriptFile></library></libraries></plugintype>'
+		);
 		executeImportFiles.mockResolvedValue({
 			status: 'SUCCESS',
 			data: {
@@ -72,6 +84,9 @@ describe('ReferencedFilesImporter', () => {
 		);
 
 		expect(result).toEqual({ status: 'SUCCESS' });
+		expect(executeImportFiles).toHaveBeenCalledWith(expect.objectContaining({
+			filePaths: ['/SuiteScripts/imported.js', '/SuiteScripts/missing.js'],
+		}));
 		expect(objectImport.referencedFileImportResult).toEqual({
 			successfulImports: [{ path: '/SuiteScripts/imported.js' }],
 			failedImports: [{ path: '/SuiteScripts/missing.js', message: 'File was not found.' }],
