@@ -24,6 +24,24 @@ module.exports = [
 		},
 	},
 	{
+		name: 'Agent',
+		value: {
+			name: 'Agent',
+			type: 'agent',
+			prefix: 'customagent_',
+			hasRelatedFiles: false,
+		},
+	},
+	{
+		name: 'Agent Skill',
+		value: {
+			name: 'Agent Skill',
+			type: 'agentskill',
+			prefix: 'customskill_',
+			hasRelatedFiles: false,
+		},
+	},
+	{
 		name: 'Center',
 		value: {
 			name: 'Center',
@@ -152,6 +170,15 @@ module.exports = [
 		},
 	},
 	{
+		name: 'Event Subscriber',
+		value: {
+			name: 'Event Subscriber',
+			type: 'eventsubscriber',
+			prefix: 'custevsub_',
+			hasRelatedFiles: false,
+		},
+	},
+	{
 		name: 'Integration',
 		value: {
 			name: 'Integration',
@@ -193,6 +220,15 @@ module.exports = [
 			name: 'KPI Scorecard',
 			type: 'kpiscorecard',
 			prefix: 'custkpiscorecard_',
+			hasRelatedFiles: false,
+		},
+	},
+	{
+		name: 'Knowledge Source',
+		value: {
+			name: 'Knowledge Source',
+			type: 'knowledgesource',
+			prefix: 'custragkb_',
 			hasRelatedFiles: false,
 		},
 	},
@@ -265,6 +301,16 @@ module.exports = [
 		},
 	},
 	{
+		name: 'Plug-in - Dataset Builder',
+		value: {
+			name: 'Plug-in - Dataset Builder',
+			type: 'datasetbuilderplugin',
+			prefix: 'customscript_',
+			hasRelatedFiles: true,
+			relatedFiles: [{ type: 'blankscript' }],
+		},
+	},
+	{
 		name: 'Plug-in - Email Capture',
 		value: {
 			name: 'Plug-in - Email Capture',
@@ -279,6 +325,16 @@ module.exports = [
 		value: {
 			name: 'Plug-in - Financial Institution Connectivity',
 			type: 'ficonnectivityplugin',
+			prefix: 'customscript_',
+			hasRelatedFiles: true,
+			relatedFiles: [{ type: 'blankscript' }],
+		},
+	},
+	{
+		name: 'Plug-in - Financial Institution Parser',
+		value: {
+			name: 'Plug-in - Financial Institution Parser',
+			type: 'fiparserplugin',
 			prefix: 'customscript_',
 			hasRelatedFiles: true,
 			relatedFiles: [{ type: 'blankscript' }],
@@ -342,6 +398,15 @@ module.exports = [
 			prefix: 'customscript_',
 			hasRelatedFiles: true,
 			relatedFiles: [{ type: 'blankscript' }],
+		},
+	},
+	{
+		name: 'Prompt',
+		value: {
+			name: 'Prompt',
+			type: 'prompt',
+			prefix: 'custprompt_',
+			hasRelatedFiles: false,
 		},
 	},
 	{
@@ -555,6 +620,24 @@ module.exports = [
 			name: 'Subtab',
 			type: 'subtab',
 			prefix: 'custtab_',
+			hasRelatedFiles: false,
+		},
+	},
+	{
+		name: 'Text Enhance Action',
+		value: {
+			name: 'Text Enhance Action',
+			type: 'textenhanceaction',
+			prefix: 'custteaction_',
+			hasRelatedFiles: false,
+		},
+	},
+	{
+		name: 'Toolset',
+		value: {
+			name: 'Toolset',
+			type: 'toolset',
+			prefix: 'custtoolset_',
 			hasRelatedFiles: false,
 		},
 	},

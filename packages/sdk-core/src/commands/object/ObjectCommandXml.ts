@@ -14,6 +14,7 @@ import {
 } from '../../api/object/ObjectCommand';
 import { OBJECT } from '../../services/translation/TranslationKeys';
 import { translationService } from '../../services/translation/TranslationService';
+import { toAccountObjectType } from './ObjectTypeAliases';
 
 const CUSTOM_SEGMENT_TYPE = 'customsegment';
 const CUSTOM_RECORD_TYPE = 'customrecordtype';
@@ -125,8 +126,8 @@ export function extractImportObjectsResult(statusItems: ImportObjectStatusItem[]
 }
 
 export function extractScriptFileReferences(xmlText: string): string[] {
-	const references = Array.from(xmlText.matchAll(/<scriptfile>\s*\[([^\]]+)]\s*<\/scriptfile>/gi))
-		.map((match) => match[1].trim())
+	const references = Array.from(xmlText.matchAll(/<(scriptfile|scriptfilepath|rpcschema)>\s*\[([^\]]+)]\s*<\/\1>/gi))
+		.map((match) => match[2].trim())
 		.filter(Boolean);
 	return references.filter((reference, index, array) => array.indexOf(reference) === index);
 }
@@ -154,7 +155,7 @@ export function extractObjectTypeForUpdate(xmlText: string, scriptId: string): s
 	if (unqualifiedScriptId.startsWith(CUSTOM_RECORD_PREFIX)) {
 		return CUSTOM_RECORD_TYPE;
 	}
-	return UPDATE_OBJECT_TYPE_BY_ROOT_TAG[rootTag] ?? rootTag;
+	return UPDATE_OBJECT_TYPE_BY_ROOT_TAG[rootTag] ?? toAccountObjectType(rootTag);
 }
 
 export async function parseIdePayload(xmlText: string): Promise<{ resultText?: string; errorMessage?: string }> {

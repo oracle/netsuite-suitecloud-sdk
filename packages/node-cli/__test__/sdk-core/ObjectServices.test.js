@@ -44,6 +44,10 @@ describe('ObjectCommandXml', () => {
 	});
 
 	it('uses the Java-compatible object types for update requests', () => {
+		expect(extractObjectTypeForUpdate('<agent/>', 'customagent_1')).toBe('customagent');
+		expect(extractObjectTypeForUpdate('<knowledgebase/>', 'knowledgebase_1')).toBe('customagentknowledgebase');
+		expect(extractObjectTypeForUpdate('<tool/>', 'customtool_1')).toBe('customagenttool');
+		expect(extractObjectTypeForUpdate('<toolset/>', 'custtoolset_1')).toBe('custtoolset');
 		expect(extractObjectTypeForUpdate('<savedcsvimport/>', 'custimport_example')).toBe('csvimport');
 		expect(extractObjectTypeForUpdate('<pluginimplementation/>', 'customplugin_example')).toBe('plugintypeimpl');
 		expect(extractObjectTypeForUpdate('<savedsearch/>', 'customsearch_example')).toBe('savedsearch');
