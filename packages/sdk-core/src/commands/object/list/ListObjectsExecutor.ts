@@ -16,6 +16,7 @@ import {
 	validateObjectCommandAuth,
 } from '../ObjectCommandClient';
 import { parseCustomObjectListXml, parseIdePayload } from '../ObjectCommandXml';
+import { toAccountObjectType } from '../ObjectTypeAliases';
 
 const IDE_ENDPOINT_PATH = '/app/ide/ide.nl';
 const ACTION_FETCH_CUSTOM_OBJECT_LIST = 'FetchCustomObjectList';
@@ -25,6 +26,20 @@ const IDE_PARAM_OBJECT_TYPE = 'object_type';
 const IDE_PARAM_SCRIPT_ID_CONTAINS = 'scriptid_contains';
 const SDF_ACTION_LIST_OBJECTS = 'listobjects';
 const DEFAULT_TIMEOUT_MS = 5 * 60 * 1000;
+
+const EXCLUDED_IMPORT_TYPES = new Set([
+	'reportdefinition',
+	'starterprompttheme',
+	'scheduledagenttrigger',
+	'customagenttool',
+	'customagentknowledgebase',
+	'skillbinding',
+	'promptaudience',
+	'promptcategory',
+	'promptindustry',
+	'financiallayout',
+	'workbookbuilderplugin',
+]);
 
 export async function executeListObjects(
 	input: ListObjectsExecutionInput
@@ -45,7 +60,7 @@ export async function executeListObjects(
 		if (input.objectTypes?.length) {
 			requestParams[IDE_PARAM_OBJECT_TYPE] = input.objectTypes
 				.filter((type) => typeof type === 'string' && type.trim())
-				.map((type) => type.trim().toLowerCase());
+				.map(toAccountObjectType);
 		}
 
 		const response = await sendFormRequest({
@@ -69,7 +84,10 @@ export async function executeListObjects(
 
 		return {
 			status: OBJECT_COMMAND_STATUS.SUCCESS,
-			data: idePayload.resultText ? await parseCustomObjectListXml(idePayload.resultText) : [],
+			data: idePayload.resultText
+				? (await parseCustomObjectListXml(idePayload.resultText))
+					.filter(({ type }) => !EXCLUDED_IMPORT_TYPES.has(toAccountObjectType(type)))
+				: [],
 		};
 	} catch (error: unknown) {
 		return errorResult(toErrorMessage(error), getStatusCode(error));

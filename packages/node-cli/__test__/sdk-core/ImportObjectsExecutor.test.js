@@ -20,6 +20,7 @@ const { stringify } = require('yaml');
 const { importReferencedFiles } = require('../../../sdk-core/build/commands/object/import/ReferencedFilesImporter');
 const { sendFormRequest } = require('../../../sdk-core/build/commands/object/ObjectCommandClient');
 const { executeImportObjects } = require('../../../sdk-core/build/commands/object/import/ImportObjectsExecutor');
+const { executeListObjects } = require('../../../sdk-core/build/commands/object/list/ListObjectsExecutor');
 
 describe('ImportObjectsExecutor manifest checks', () => {
 	let projectFolder;
@@ -94,6 +95,56 @@ describe('ImportObjectsExecutor manifest checks', () => {
 		} else {
 			expect(importReferencedFiles).not.toHaveBeenCalled();
 		}
+	});
+
+	it('maps the object types sent in account searches', async () => {
+		await executeListObjects({
+			hostName: input.hostName,
+			accessToken: input.accessToken,
+			objectTypes: [' Agent ', 'knowledgebase', 'tool', 'toolset', 'custtoolset', 'agentskill'],
+		});
+		expect(sendFormRequest).toHaveBeenCalledWith(expect.objectContaining({
+			params: expect.objectContaining({
+				object_type: ['customagent', 'customagentknowledgebase', 'customagenttool', 'custtoolset', 'custtoolset', 'agentskill'],
+			}),
+		}));
+	});
+
+	it('excludes the unsupported discovery types from the pickers and unfiltered account results', async () => {
+		const excludedTypes = [
+			'reportdefinition', 'starterprompttheme', 'scheduledagenttrigger', 'tool', 'customagenttool',
+			'knowledgebase', 'customagentknowledgebase',
+			'skillbinding', 'promptaudience', 'promptcategory', 'promptindustry', 'financiallayout', 'workbookbuilderplugin',
+		];
+		const pickerTypes = require('../../src/metadata/ObjectTypesMetadata').map(({ value }) => value.type);
+		expect(pickerTypes.filter((type) => excludedTypes.includes(type))).toEqual([]);
+		expect(pickerTypes).toContain('toolset');
+		expect(pickerTypes).toContain('knowledgesource');
+
+		const records = [...excludedTypes, 'custtoolset', 'knowledgesource'].map((type) => `<customObject id="${type}_1" type="${type}"/>`);
+		sendFormRequest.mockResolvedValueOnce({
+			statusCode: 200,
+			body: Buffer.from(`<ide><result><![CDATA[<customObjects>${records.join('')}</customObjects>]]></result></ide>`),
+		});
+
+		const result = await executeListObjects({ hostName: input.hostName, accessToken: input.accessToken });
+
+		expect(result.status).toBe('SUCCESS');
+		expect(result.data).toEqual([{ type: 'custtoolset', scriptId: 'custtoolset_1' }, { type: 'knowledgesource', scriptId: 'knowledgesource_1' }]);
+	});
+
+
+	it('maps the object type sent when importing by script ID', async () => {
+		await writeFile(join(projectFolder, 'manifest.xml'), '<manifest projecttype="SUITEAPP"><frameworkversion>1.0</frameworkversion></manifest>');
+		await writeFile(join(projectFolder, 'deploy.xml'), '<deploy/>');
+		const result = await executeImportObjects({ ...input, objectType: 'agent', scriptIds: ['customagent_1'] });
+
+		expect(result.status).toBe('SUCCESS');
+		expect(sendFormRequest).toHaveBeenCalledWith(expect.objectContaining({
+			params: expect.objectContaining({
+				custom_objects: expect.stringContaining('id="customagent_1" type="customagent"'),
+			}),
+		}));
 	});
 
 	it('rejects missing deploy setup before requesting or writing objects', async () => {
