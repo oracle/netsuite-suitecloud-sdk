@@ -218,21 +218,18 @@ npm install @oracle/suitecloud-unit-testing --save-dev
 Configure `jest.config.js`:
 
 ```javascript
-module.exports = {
-    testEnvironment: 'node',
-    transform: {
-        '^.+\\.js$': '@oracle/suitecloud-unit-testing/jest-configuration/jest-transform'
-    },
-    moduleNameMapper: {
-        '^N/(.*)$': '<rootDir>/node_modules/@oracle/suitecloud-unit-testing/stub/modules/N/$1'
-    }
-};
+const SuiteCloudJestConfiguration = require('@oracle/suitecloud-unit-testing/jest-configuration/SuiteCloudJestConfiguration');
+
+module.exports = SuiteCloudJestConfiguration.build({
+    projectFolder: 'src', // or your SuiteCloud project folder
+    projectType: SuiteCloudJestConfiguration.ProjectType.SUITEAPP // or ProjectType.ACP
+});
 ```
 
 SCUTF provides:
 - AMD → CommonJS transpilation via the Jest transform
-- Pre-built stubs for all `N/*` modules
-- Support for custom mocks and `@NConfig` module mapping
+- Pre-built stubs for most `N/*` modules
+- Support for custom stubs through the `customStubs` option
 - `N/runtime` mock for testing environment-specific behavior
 
 ---
