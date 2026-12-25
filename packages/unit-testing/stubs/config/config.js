@@ -42,7 +42,7 @@ define(['../record/RecordInstance'], function (Record) {
         this.TIME_VOID = 'timevoid';
     }
 
-    config.prototype.Type = new configType();
+    config.Type = new configType();
 
     /**
      * @exports N/config
