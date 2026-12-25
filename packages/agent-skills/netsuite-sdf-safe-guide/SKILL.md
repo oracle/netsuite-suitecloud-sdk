@@ -1835,12 +1835,15 @@ const response = https.get({ url: 'https://1234567.app.netsuite.com/...?script=1
 
 // GOOD — Direct server-side invocation, no network overhead.
 define(['N/https'], function(https) {
-    const response = https.requestSuitelet({
-        scriptId: 'customscript_my_suitelet',
-        deploymentId: 'customdeploy_my_suitelet',
-        params: { action: 'getData' }
-    });
-    const data = JSON.parse(response.body);
+    // Call this from an entry point, not while the module loads.
+    function getSuiteletData() {
+        const response = https.requestSuitelet({
+            scriptId: 'customscript_my_suitelet',
+            deploymentId: 'customdeploy_my_suitelet',
+            urlParams: { action: 'getData' }
+        });
+        return JSON.parse(response.body);
+    }
 });
 ```
 

@@ -421,11 +421,8 @@ function setSecurityHeaders(response) {
         value: 'SAMEORIGIN'
     });
 
-    // Enforce HTTPS (NetSuite already does this, but defense in depth)
-    response.setHeader({
-        name: 'Strict-Transport-Security',
-        value: 'max-age=31536000; includeSubDomains'
-    });
+    // Do not set Strict-Transport-Security: NetSuite sends it,
+    // and setting it in a Suitelet throws SSS_INVALID_HEADER
 
     // Prevent caching of sensitive pages
     response.setHeader({
@@ -666,7 +663,7 @@ All 48 OWASP Secure Coding Practices (OSCP) pitfalls in a single lookup table.
 | P32 | Stack traces returned to client | High | Catch errors, return safe error response. |
 | P33 | Unrestricted redirect URL | High | Allowlist redirect targets, reject external URLs. |
 | P34 | Open redirect via user-supplied parameter | High | Validate redirect starts with `/` (relative) only. |
-| P35 | Missing HTTPS enforcement | High | NetSuite enforces HTTPS; add HSTS header for depth. |
+| P35 | Missing HTTPS enforcement | High | NetSuite enforces HTTPS and sends the HSTS header; do not set it in a Suitelet (throws `SSS_INVALID_HEADER`). |
 | P36 | Insecure direct object reference (IDOR) | High | Verify caller has permission to access the record. |
 | P37 | Mass assignment from request body | Medium | Pick only expected fields; ignore unexpected keys. |
 | P38 | No governance check before loops | Medium | Check `getRemainingUsage()` before expensive operations. |

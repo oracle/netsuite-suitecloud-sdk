@@ -2636,7 +2636,7 @@ handles user input, renders HTML, queries data, or communicates with external sy
 - [ ] No default or fallback credentials in source
 - [ ] `.gitignore` excludes `.env`, credentials, keys
 - [ ] `manifest.xml` includes only required features
-- [ ] Security headers set (CSP, X-Content-Type-Options, X-Frame-Options, HSTS, Cache-Control)
+- [ ] Security headers set (CSP, X-Content-Type-Options, X-Frame-Options, Cache-Control); NetSuite sends HSTS itself
 
 ---
 
@@ -2754,6 +2754,7 @@ define(['N/query'], (query) => {
 /**
  * Set comprehensive security headers on a Suitelet response.
  * Call this at the beginning of every onRequest handler that writes HTML.
+ * Do not add Strict-Transport-Security: NetSuite sends it, and setting it throws SSS_INVALID_HEADER.
  *
  * @param {ServerResponse} response - The Suitelet response object.
  */
@@ -2773,7 +2774,6 @@ function setSecurityHeaders(response) {
 
     response.setHeader({ name: 'X-Content-Type-Options', value: 'nosniff' });
     response.setHeader({ name: 'X-Frame-Options', value: 'SAMEORIGIN' });
-    response.setHeader({ name: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' });
     response.setHeader({ name: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' });
     response.setHeader({ name: 'Cache-Control', value: 'no-store, no-cache, must-revalidate, private' });
     response.setHeader({ name: 'Pragma', value: 'no-cache' });
