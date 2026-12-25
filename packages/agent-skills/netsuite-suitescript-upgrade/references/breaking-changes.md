@@ -519,7 +519,7 @@ SS2.1 enforces stricter context restrictions on which APIs can be called from wh
 | Module/Method | Available In |
 |---------------|-------------|
 | `N/currentRecord` | Client scripts only |
-| `N/record` (load/save) | Server-side scripts only (not client scripts) |
+| `N/record` (load/save) | Client and server-side scripts |
 | `N/ui/serverWidget` | Suitelets, User Events (beforeLoad), Portlets |
 | `N/https` (with credentials) | Server-side scripts only |
 | `N/task` (create/submit) | Server-side scripts only |
@@ -540,19 +540,17 @@ function clientPageInit(type) {
 ```javascript
 // SS2.1 enforces strict context boundaries
 const pageInit = (context) => {
-    // WRONG — N/record.load() is NOT available in client scripts
-    const rec = record.load({ type: 'customer', id: 123 });
-    // Throws: SSS_MISSING_REQD_ARGUMENT or MODULE_DOES_NOT_EXIST
-
-    // CORRECT — use N/currentRecord in client scripts
+    // Use the current record for the record being edited in the form
     const currentRec = context.currentRecord;
-    // Move server-side record access into an appropriate SS2.1 server script.
+
+    // Use N/record for any other record; it works in client scripts too
+    const rec = record.load({ type: 'customer', id: 123 });
 };
 ```
 
 ### Common Mistake
 
-Using `N/record` in client scripts is a common mistake. Client scripts use `N/currentRecord` for the record being edited. If the original script needs server-side record access, convert that logic into an appropriate SS2.1 server script instead of preserving a 1.0 bridge.
+Using `N/record` for the record being edited is a common mistake. In client scripts, use `context.currentRecord` or `N/currentRecord` for that record, and `N/record` for other records.
 
 ---
 
@@ -699,18 +697,24 @@ define(['N/record'], (record) => {
 
 ### Common Mistake
 
-Trying to use `record.load()` in a client script:
+Using `record.load()` for the record being edited in a client script:
 
 ```javascript
-// WRONG — N/record.load() not available in client scripts
 define(['N/record'], (record) => {
     const pageInit = (context) => {
+        const currentRec = context.currentRecord;
+
+        // WRONG — loads a separate copy, not the record being edited in the form
+        const copy = record.load({ type: currentRec.type, id: currentRec.id });
+
+        // CORRECT — use the current record
+        const memo = currentRec.getValue({ fieldId: 'memo' });
+
+        // CORRECT — use record.load() for a different record
         const otherRec = record.load({ type: 'customer', id: 123 });
     };
     return { pageInit };
 });
-
-// CORRECT — move server-side record access into an appropriate SS2.1 server script
 ```
 
 ---

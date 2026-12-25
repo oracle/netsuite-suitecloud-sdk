@@ -286,7 +286,7 @@ define(['N/error'], (error) => {
 - `context.currentRecord` uses the `N/currentRecord` module (not `N/record`); they have different capabilities
 - `context.line` is **0-based** in SS2.1 vs **1-based** `linenum` in SS1.0
 - `context.mode` replaces `type` in `pageInit`; values remain `'create'`, `'copy'`, `'edit'`
-- Client scripts cannot use `record.load()` or `record.save()`; use `currentRecord` module methods
+- Client scripts can use `record.load()` and `record.save()` for other records; use `context.currentRecord` for the record being edited
 
 ---
 
