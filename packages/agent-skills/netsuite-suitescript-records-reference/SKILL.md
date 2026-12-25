@@ -13,7 +13,7 @@ metadata:
 Authoritative reference for NetSuite SuiteScript record types and their fields. Use this skill to:
 - Look up field internal IDs for any record type.
 - Verify field types (text, select, currency, date, etc.).
-- Check whether fields are required or support `nlapiSubmitField`.
+- Check whether fields are required, and read their `nlapiSubmitField` flag.
 - Find available search filters and columns.
 - Determine if a record supports custom fields.
 
@@ -53,7 +53,7 @@ Each field includes:
 | `type` | Field type: text, select, currency, date, checkbox, etc. |
 | `label` | Human-readable field name |
 | `required` | "true" or "false" |
-| `nlapiSubmitField` | Whether the field can be updated through `submitFields()` |
+| `nlapiSubmitField` | The Records Browser's `nlapiSubmitField` flag. "false" does not mean that `record.submitFields()` cannot update the field |
 | `help` | Tooltip/description text |
 
 ### Common Lookups
@@ -81,9 +81,12 @@ Search records.json for: "internalId": "salesorder".
 Look for fields where "required": "true".
 ```
 
-**Check if field is submittable:**
+**Check if a field can be updated with `record.submitFields()`:**
 ```
-Look for "nlapiSubmitField": "true".
+"nlapiSubmitField": "true" — listed as supported.
+"nlapiSubmitField": "false" — not conclusive. submitFields() saves some of these fields,
+for example trandate on a sales order. Test the update, then load the record and compare:
+submitFields() may give no error for a field ID that does not exist.
 ```
 
 ## Scripting Level Reference
