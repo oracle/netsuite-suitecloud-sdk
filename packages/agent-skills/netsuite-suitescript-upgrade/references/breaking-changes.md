@@ -722,7 +722,8 @@ define(['N/record'], (record) => {
 Subrecord handling is fundamentally different in SS2.1:
 - No separate create/edit/view methods; single method for all operations
 - No explicit save; subrecords save automatically with parent
-- No cancel/commit; subrecords are managed through the parent record
+- No cancel/commit needed; subrecords are managed through the parent record
+- In dynamic mode, call `commitLine()` on the parent record to keep a new sublist line and its subrecord
 
 ### SS1.0
 
@@ -745,24 +746,28 @@ subrecord.cancel();
 
 ```javascript
 // Get a subrecord (replaces create/edit/view — single method)
-const subrecord = rec.getCurrentSublistSubrecord({
-    sublistId: 'item',
-    fieldId: 'inventorydetail'
+// Sublist subrecord on a contact, dynamic mode
+contactRec.selectLine({ sublistId: 'addressbook', line: 0 });
+const lineAddress = contactRec.getCurrentSublistSubrecord({
+    sublistId: 'addressbook',
+    fieldId: 'addressbookaddress'
 });
-subrecord.setValue({ fieldId: 'quantity', value: 10 });
-// No commit needed — saves automatically with parent record
+lineAddress.setValue({ fieldId: 'city', value: 'San Francisco' });
+// Commit the line, not the subrecord
+contactRec.commitLine({ sublistId: 'addressbook' });
+contactRec.save();
 
-// Body-level subrecord
-const addressSubrecord = rec.getSubrecord({ fieldId: 'addressbook' });
-addressSubrecord.setValue({ fieldId: 'city', value: 'San Francisco' });
-// No commit needed
-
-// cancel() and commit() have NO SS2.1 equivalents
+// Body-level subrecord on a location
+const mainAddress = locationRec.getSubrecord({ fieldId: 'mainaddress' });
+mainAddress.setValue({ fieldId: 'city', value: 'San Francisco' });
+locationRec.save();
 ```
 
 ### Common Mistake
 
-Calling `.commit()` or `.save()` on a subrecord in SS2.1; these methods don't exist. Subrecords save automatically when the parent record is saved.
+Calling `.commit()` or `.save()` on a subrecord in SS2.1. Neither is needed, and `.commit()` throws a `TypeError` in standard mode. Subrecords save automatically when the parent record is saved.
+
+Leaving out `commitLine()` on the parent record after adding a line in dynamic mode. The save succeeds, but the new line and its subrecord are lost.
 
 ---
 
