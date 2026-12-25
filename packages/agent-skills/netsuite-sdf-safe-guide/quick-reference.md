@@ -480,7 +480,7 @@ Most entity, item, and list records have this field: Customer, Vendor, Employee,
 |-----------|-------|-------|
 | `search.lookupFields()` | 1 | **Most efficient** |
 | `record.load()` | 2 / 5 / 10 | Custom / non-transaction / transaction |
-| `record.save()` | 20 | Per SAFE Guide Principle 2 |
+| `record.save()` | 4 / 10 / 20 | Custom / non-transaction / transaction |
 | `record.create()` | 2 / 5 / 10 | Custom / non-transaction / transaction |
 | `ResultSet.each()` | 10 | |
 | `email.send()` | 20 | Per SAFE Guide Principle 2 |

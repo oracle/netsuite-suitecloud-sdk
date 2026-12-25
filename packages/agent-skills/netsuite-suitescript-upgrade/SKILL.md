@@ -525,7 +525,7 @@ results.each((result) => {
 
 ### Governance
 - SS1.0: 10 units per nlapiSearchRecord call
-- SS2.1: 10 units per search.create().run() — same cost
+- SS2.1: 0 units for search.create() and .run(), 10 units per .getRange() or .each() call
 
 ### Related
 - See also: `nlapiCreateSearch`, `nlapiLoadSearch`
