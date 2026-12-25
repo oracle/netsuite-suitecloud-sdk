@@ -957,10 +957,8 @@ class SuiteCloudAdvancedJestConfiguration {
 
 	_generateStubsModuleNameMapperEntries() {
 		const stubs = {};
-		const rootDirPrefix = this.rootDir ? this.rootDir : '<rootDir>';
-		
 		const forEachFn = (stub) => {
-			stubs[`^${stub.module}$`] = stub.path.replace('<rootDir>', rootDirPrefix);
+			stubs[`^${stub.module}$`] = stub.path;
 		};
 		CORE_STUBS.forEach(forEachFn);
 		this.customStubs.forEach(forEachFn);
