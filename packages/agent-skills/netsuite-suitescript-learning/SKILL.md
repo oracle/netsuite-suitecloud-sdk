@@ -610,12 +610,13 @@ situation where multiple script executions need to share computed data.
 ### Code Example
 ```javascript
 define(['N/cache'], (cache) => {
-    const configCache = cache.getCache({
-        name: 'myAppConfig',
-        scope: cache.Scope.PROTECTED
-    });
-
     const getConfig = () => {
+        // Call getCache() here, not at module scope
+        const configCache = cache.getCache({
+            name: 'myAppConfig',
+            scope: cache.Scope.PROTECTED
+        });
+
         return configCache.get({
             key: 'settings',
             loader: () => {
