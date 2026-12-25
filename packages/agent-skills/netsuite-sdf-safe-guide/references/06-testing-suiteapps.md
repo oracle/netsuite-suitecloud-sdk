@@ -71,7 +71,7 @@ Client Scripts execute in the **browser**, not on the NetSuite server. The inter
 // Server-side scripts (User Event, Suitelet, Scheduled, etc.): use N/log.
 log.debug({ title: 'Record ID', details: recordId });
 
-// Client Scripts: use console instead (log.* is ignored on forms).
+// Client Scripts: use console instead (log.* is ignored in scripts attached to a form).
 console.log('Field value:', currentRecord.getValue({ fieldId: 'custbody_status' }));
 
 // Inspect sublist data as a table in DevTools.
