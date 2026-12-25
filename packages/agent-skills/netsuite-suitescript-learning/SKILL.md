@@ -862,9 +862,7 @@ Based on SAFE Guide principles, consider:
 
 | Pitfall | Symptom | Solution |
 |---------|---------|----------|
-| **Missing N/log import** | Script fails silently, no errors logged | Add `'N/log'` to define() and `log` to callback parameters. |
 | **Relative clientScriptModulePath in SuiteApp** | Button appears but click does nothing | Use full path: `/SuiteApps/com.publisher.appid/scripts/my_cs.js`. |
-| **Using log.debug() without N/log** | Script throws error or fails silently | Import N/log module - it's not globally available in SS 2.x. |
 | **RESTlet with runasrole/allroles** | Deployment fails with validation error | Remove `<runasrole>` and `<allroles>` from RESTlet XML. |
 | **Missing SERVERSIDESCRIPTING feature** | Deployment fails | Add feature to manifest.xml dependencies. |
 | **Wrong status value** | Script doesn't execute | Use RELEASED for most scripts, NOTSCHEDULED for MapReduce/Scheduled. |

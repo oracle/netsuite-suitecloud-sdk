@@ -127,7 +127,7 @@ define(['N/log', 'N/runtime', 'N/error', /* other N/* modules */],
 | Return value | Plain serializable object. Runtime serializes to JSON. No `context.response.write()`. |
 | Error handling | Must be structured returns, never thrown exceptions. |
 | Governance | 1,000 units / 300 seconds. Track with `getRemainingUsage()`. |
-| Unsupported modules | `N/http`, `N/https`, `N/sftp` are NOT supported. Runtime error: "Couldn't load modules in the custom tool script because it uses unsupported modules." Use N/query, N/record, N/search. For external HTTP calls, route through a Suitelet intermediary. |
+| Unsupported modules | `N/llm` and `N/sftp` are NOT supported. Runtime error: "Couldn't load modules in the custom tool script because it uses unsupported modules." `N/http` and `N/https` are supported, but requests are limited to permitted URLs. |
 | Entry point signature | Functions must be `async` (2026.1+): `const myTool = async (params) => { ... }` |
 
 ---
@@ -789,7 +789,7 @@ Oracle documents 7 specific error messages for CustomTool runtime failures. Use 
 | Error Message | Root Cause | Resolution |
 |---------------|------------|------------|
 | `Access denied` | Invoking user/role lacks required permission | Check `<permissions>` block in ToolSet XML; verify user has the listed permkeys |
-| `Couldn't load modules in the custom tool script because it uses unsupported modules` | Script imports N/http, N/https, or N/sftp | Remove unsupported modules; use N/query, N/record, N/search instead |
+| `Couldn't load modules in the custom tool script because it uses unsupported modules` | Script imports an unsupported module, such as N/llm or N/sftp | Remove the unsupported modules |
 | `Invalid call, required properties missing` | Schema `required` array lists a param not provided by caller | Verify AI agent is providing all required parameters; check schema definition |
 | `Script execution context creation failed` | ToolSet XML misconfiguration or account feature missing | Verify XML structure, check `<exposetoaiconnector>` value, confirm account has AI Connector enabled |
 | `This tool is not allowed` | Tool not exposed to external clients, or caller lacks access | Check `<exposetoaiconnector>T</exposetoaiconnector>` in XML; verify calling client has access |

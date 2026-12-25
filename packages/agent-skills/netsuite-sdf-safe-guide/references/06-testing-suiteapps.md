@@ -142,7 +142,6 @@ SuiteScript 2.1 runs on **GraalJS** (ES2022-compatible). Jest runs on **Node.js*
 |------|-------------------|---------------------|
 | Runtime engine | GraalJS (ES2022) | Node.js (V8, version-dependent) |
 | Module format | AMD (`define()`) | CommonJS / ESM |
-| Native Iterator support | NOT supported (fails) | Supported |
 | Constructor return values | May differ from V8 | Standard JS behavior |
 | `require()` behavior | Loads AMD modules | Loads CommonJS modules |
 | Governance | Full governance enforcement | No governance concept |
@@ -165,20 +164,6 @@ jest.mock('N/record');
 ```
 
 #### Key Pitfalls When Testing Across Runtimes
-
-**Native Iterators** — Code using native JavaScript iterators may pass Jest but fail in NetSuite GraalJS:
-
-```javascript
-// BAD: Native Iterator. Works in Node.js/Jest, FAILS in NetSuite GraalJS.
-function* getIds(results) {
-    for (const r of results) yield r.id;
-}
-
-// GOOD: Standard array method. Works in both runtimes.
-function getIds(results) {
-    return results.map(r => r.id);
-}
-```
 
 **Global `log` and `util`** — If your code uses `log` or `util` as globals (rather than importing `N/log`/`N/util`), declare them for Jest:
 
@@ -445,7 +430,7 @@ describe("ProcessOrders Map/Reduce", () => {
 6. **Releasing during phased release** — Avoid releasing SuiteApps with new API dependencies mid-release.
 7. **Integrating with SuiteSuccess objects** — Causes bundle conflicts and data issues.
 8. **Using interactive debugger for Client Scripts** — Client Scripts run in the browser; the NetSuite debugger does not support them. Use browser DevTools (F12) and `console.log()` instead. See pitfall #107.
-9. **Assuming Jest test pass = NetSuite pass** — GraalJS (ES2022) and Node.js (V8) have runtime differences. Native iterators, constructor behavior, and AMD/CommonJS `require()` semantics differ. Always follow unit tests with sandbox integration testing. See pitfall #108.
+9. **Assuming Jest test pass = NetSuite pass** — GraalJS (ES2022) and Node.js (V8) have runtime differences. Constructor behavior and AMD/CommonJS `require()` semantics differ. Always follow unit tests with sandbox integration testing. See pitfall #108.
 
 ## Testing Checklist
 
@@ -453,7 +438,7 @@ describe("ProcessOrders Map/Reduce", () => {
 - [ ] Tests run in Jest with SuiteCloud SDK stubs (SCUTF recommended)
 - [ ] Client Script debugging done via browser DevTools (F12), not the interactive debugger
 - [ ] Server-side scripts verified in interactive debugger or via execution logs
-- [ ] Jest tests reviewed for GraalJS compatibility (no native iterators, AMD return values)
+- [ ] Jest tests reviewed for GraalJS compatibility (AMD return values)
 - [ ] Tested on SDN leading environment during Phase 0
 - [ ] Tested on SDN trailing environment for deployment stability
 - [ ] Tested on Release Preview with real data snapshots
