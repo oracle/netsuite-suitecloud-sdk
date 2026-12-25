@@ -2009,15 +2009,20 @@ define(['N/https'], (https) => {
 define(['N/https', 'N/error'], (https, error) => {
     const ALLOWED_HOSTS = ['hooks.slack.com', 'webhook.mypartner.com'];
 
+    // The URL constructor is not available in server-side SuiteScript.
+    // This pattern accepts only https URLs, without user info, and captures the host.
+    const HTTPS_URL = /^https:\/\/([a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*)(?::(\d{1,5}))?(?=[/?#]|$)/i;
+
     const validateUrl = (url) => {
-        const parsed = new URL(url);
-        if (parsed.protocol !== 'https:') {
-            throw error.create({ name: 'INVALID_URL', message: 'Only HTTPS allowed.' });
+        const isClean = typeof url === 'string' && !/[\s\\\u0000-\u001f]/.test(url);
+        const match = isClean ? HTTPS_URL.exec(url) : null;
+        if (!match) {
+            throw error.create({ name: 'INVALID_URL', message: 'Only well-formed HTTPS URLs allowed.' });
         }
-        if (!ALLOWED_HOSTS.includes(parsed.hostname)) {
+        if (!ALLOWED_HOSTS.includes(match[1].toLowerCase())) {
             throw error.create({ name: 'INVALID_URL', message: 'Host not in allowlist.' });
         }
-        return parsed.href;
+        return url;
     };
 
     const post = (requestBody) => {

@@ -338,12 +338,10 @@ define(['N/record', 'N/https'], (record, https) => {
 
         const response = https.post({
             url: 'https://oauth.vendor.com/token',
-            body: new URLSearchParams({
-                grant_type: 'refresh_token',
-                refresh_token: refreshTkn,
-                client_id: clientId,
-                client_secret: clientSecret
-            }).toString(),
+            body: 'grant_type=refresh_token' +
+                '&refresh_token=' + encodeURIComponent(refreshTkn) +
+                '&client_id=' + encodeURIComponent(clientId) +
+                '&client_secret=' + encodeURIComponent(clientSecret),
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
         });
     };
@@ -375,10 +373,9 @@ define(['N/record', 'N/https', 'N/log'], (record, https, log) => {
 
         const response = https.post({
             url: 'https://oauth.vendor.com/token',
-            body: new URLSearchParams({
-                grant_type: 'refresh_token',
-                refresh_token: refreshTkn
-            }).toString(),
+            // URLSearchParams is not available in server-side SuiteScript
+            body: 'grant_type=refresh_token' +
+                '&refresh_token=' + encodeURIComponent(refreshTkn),
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
                 'Authorization': https.createSecureString({

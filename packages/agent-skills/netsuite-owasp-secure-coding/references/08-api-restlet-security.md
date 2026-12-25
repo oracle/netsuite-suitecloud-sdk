@@ -741,29 +741,33 @@ const BLOCKED_IP_RANGES = [
     /^fe80:/i              // IPv6 link-local
 ];
 
+// The URL constructor is not available in server-side SuiteScript.
+// This pattern accepts only https URLs, without user info, and captures the host and port.
+const HTTPS_URL = /^https:\/\/([a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*)(?::(\d{1,5}))?(?=[/?#]|$)/i;
+
 function validateExternalUrl(url) {
     if (!url || typeof url !== 'string') {
         throw error.create({ name: 'INVALID_URL', message: 'URL is required.' });
     }
 
-    let parsed;
-    try {
-        parsed = new URL(url);
-    } catch (e) {
-        throw error.create({ name: 'INVALID_URL', message: 'Malformed URL.' });
-    }
-
     // Enforce HTTPS
-    if (parsed.protocol !== 'https:') {
+    if (!/^https:/i.test(url)) {
         throw error.create({
             name: 'INSECURE_PROTOCOL',
             message: 'Only HTTPS URLs are allowed.'
         });
     }
 
+    const match = /[\s\\\u0000-\u001f]/.test(url) ? null : HTTPS_URL.exec(url);
+    if (!match) {
+        throw error.create({ name: 'INVALID_URL', message: 'Malformed URL.' });
+    }
+    const hostname = match[1].toLowerCase();
+    const port = match[2];
+
     // Check against allowlist
-    if (!ALLOWED_HOSTS.includes(parsed.hostname)) {
-        log.audit('SSRF_BLOCKED', { url: url, hostname: parsed.hostname });
+    if (!ALLOWED_HOSTS.includes(hostname)) {
+        log.audit('SSRF_BLOCKED', { url: url, hostname: hostname });
         throw error.create({
             name: 'HOST_NOT_ALLOWED',
             message: 'The target host is not in the approved list.'
@@ -771,7 +775,7 @@ function validateExternalUrl(url) {
     }
 
     // Block IP addresses in URLs (prevent DNS rebinding)
-    if (/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(parsed.hostname)) {
+    if (/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname)) {
         throw error.create({
             name: 'IP_NOT_ALLOWED',
             message: 'Direct IP addresses are not allowed in URLs.'
@@ -779,14 +783,14 @@ function validateExternalUrl(url) {
     }
 
     // Block special ports
-    if (parsed.port && !['443', ''].includes(parsed.port)) {
+    if (port && port !== '443') {
         throw error.create({
             name: 'PORT_NOT_ALLOWED',
             message: 'Non-standard ports are not allowed.'
         });
     }
 
-    return parsed.href;
+    return url;
 }
 
 function fetchExternalData(requestParams) {
