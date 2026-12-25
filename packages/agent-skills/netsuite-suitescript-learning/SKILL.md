@@ -863,7 +863,7 @@ Based on SAFE Guide principles, consider:
 | Pitfall | Symptom | Solution |
 |---------|---------|----------|
 | **Relative clientScriptModulePath in SuiteApp** | Button appears but click does nothing | Use full path: `/SuiteApps/com.publisher.appid/scripts/my_cs.js`. |
-| **RESTlet with runasrole/allroles** | Deployment fails with validation error | Remove `<runasrole>` and `<allroles>` from RESTlet XML. |
+| **RESTlet with runasrole** | SDF gives a warning and ignores the element | Remove `<runasrole>` from RESTlet XML. |
 | **Missing SERVERSIDESCRIPTING feature** | Deployment fails | Add feature to manifest.xml dependencies. |
 | **Wrong status value** | Script doesn't execute | Use RELEASED for most scripts, NOTSCHEDULED for MapReduce/Scheduled. |
 | **Bracket notation missing in scriptfile** | Deployment fails, file not found | Wrap paths: `[/SuiteApps/path/file.js]`. |
