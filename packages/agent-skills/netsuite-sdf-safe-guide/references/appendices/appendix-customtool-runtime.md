@@ -709,10 +709,10 @@ define(['N/query', 'N/runtime', 'N/log'], (query, runtime, log) => {
 | Usage units per execution | 1,000 |
 | Time limit | 300 seconds (5 minutes) |
 | `query.runSuiteQL()` | ~10 units + ~10 per 1,000 rows |
-| `search.create()` | 5 units |
+| `search.create()` | 0 units |
 | `search.load()` | 5 units |
-| `record.load()` | 5 units |
-| `record.save()` | 20 units |
+| `record.load()` | 2 / 5 / 10 units (custom / non-transaction / transaction) |
+| `record.save()` | 4 / 10 / 20 units (custom / non-transaction / transaction) |
 | `action.execute()` | ~10 units |
 | `action.executeBulk()` | 50 units |
 | `N/log` operations | 0 units (free) |

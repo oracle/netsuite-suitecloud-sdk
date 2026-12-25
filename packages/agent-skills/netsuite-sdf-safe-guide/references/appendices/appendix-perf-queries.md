@@ -481,8 +481,9 @@ When writing or modifying these queries:
 
 - **Date arithmetic:** `SYSDATE - N` for N days ago (not `DATEADD`).
 - **Null handling:** `NVL(field, default)` not `COALESCE` or `ISNULL`.
-- **Row limiting:** Use `FETCH FIRST N ROWS ONLY` or `WHERE ROWNUM <= N` (not `LIMIT`).
-- **No CTEs:** `WITH` clauses are not supported. Use inline subqueries.
+- **Row limiting:** Use `FETCH FIRST N ROWS ONLY` or `WHERE ROWNUM <= N` (not `LIMIT`). After `UNION`, `UNION ALL`, `INTERSECT`, or `MINUS`, put the whole set in a subquery and `FETCH FIRST` outside it; directly after the set it is ignored.
+- **No `OFFSET` paging:** SuiteQL ignores a literal `OFFSET` and rejects `OFFSET ?`. Use `query.runSuiteQLPaged()`.
+- **CTEs:** `WITH` clauses are supported.
 - **String concatenation:** Use `||` operator (not `+` or `CONCAT`).
 - **Date formatting:** `TO_CHAR(date, 'YYYY-MM-DD')` for display.
 - **Parameterized queries:** Use `?` placeholders with `params` array for variable values. It improves both security and query plan caching (see Pitfall #106).

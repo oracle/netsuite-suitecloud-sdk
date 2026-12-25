@@ -600,11 +600,11 @@ Most governance costs remain the same between SS1.0 and SS2.1, but Map/Reduce sc
 
 | Operation | SS1.0 Cost | SS2.1 Cost |
 |-----------|-----------|-----------|
-| `nlapiLoadRecord` / `record.load` | 10 units | 10 units |
-| `nlapiSubmitRecord` / `record.save` | 20 units | 20 units |
-| `nlapiSearchRecord` / `search.create` | 10 units | 10 units |
-| `nlapiSubmitField` / `record.submitFields` | 10 units | 10 units |
-| `nlapiLookupField` / `search.lookupFields` | 5 units | 5 units |
+| `nlapiLoadRecord` / `record.load` | 10 units | 10 (transaction), 2 (custom record), 5 (other) |
+| `nlapiSubmitRecord` / `record.save` | 20 units | 20 (transaction), 4 (custom record), 10 (other) |
+| `nlapiSearchRecord` / `search.create` | 10 units | 0 to create and run, 10 for each `getRange()` or `each()` call |
+| `nlapiSubmitField` / `record.submitFields` | 10 units | 10 (transaction), 2 (custom record), 5 (other) |
+| `nlapiLookupField` / `search.lookupFields` | 5 units | 1 unit |
 | `nlapiRequestURL` / `http.get/post` | 10 units | 10 units |
 | `nlapiSendEmail` / `email.send` | 20 units | 20 units |
 | `nlapiSetRecoveryPoint` | 100 units | **Removed** |

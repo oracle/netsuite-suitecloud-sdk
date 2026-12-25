@@ -33,12 +33,12 @@ Some operations consume significantly more units than others:
 
 | Operation | Usage Units |
 |-----------|-------------|
-| `record.load()` | 10 |
-| `record.save()` | 20 |
-| `record.create()` | 10 |
-| `search.create().run()` | 10 |
+| `record.load()` | 2 (custom record), 5 (non-transaction), 10 (transaction) |
+| `record.save()` | 4 (custom record), 10 (non-transaction), 20 (transaction) |
+| `record.create()` | 2 (custom record), 5 (non-transaction), 10 (transaction) |
+| `ResultSet.getRange()`, `ResultSet.each()` | 10 |
 | `search.lookupFields()` | 1 |
-| `email.send()` | 10 |
+| `email.send()` | 20 |
 | `https.request()` | 10 |
 | `render.xmlToPdf()` | 10 |
 
