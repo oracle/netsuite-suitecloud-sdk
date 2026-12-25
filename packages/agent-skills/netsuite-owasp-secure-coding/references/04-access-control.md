@@ -363,16 +363,20 @@ bypasses all permission checks and is extremely dangerous.
  */
 define(['N/runtime', 'N/log'], (runtime, log) => {
 
-    const ADMINISTRATOR_ROLE = 3;
+    // Use a permission that the execution role should not have
+    const FORBIDDEN_PERMISSION = 'ADMI_CUSTOMSCRIPT'; // SuiteScript
 
     const onRequest = (context) => {
         const currentUser = runtime.getCurrentUser();
 
-        // Safety check: refuse to run if executing as Administrator
+        // Safety check: refuse to run with more permissions than intended
         // This guards against misconfigured deployments
-        if (currentUser.role === ADMINISTRATOR_ROLE) {
+        // currentUser.role is the caller's role, even when the deployment sets runasrole.
+        // getPermission() returns the level of the role the script runs as.
+        const level = currentUser.getPermission({ name: FORBIDDEN_PERMISSION });
+        if (level !== runtime.Permission.NONE) {
             log.error('Security Configuration Error',
-                'This script should not run as Administrator. Check deployment runasrole.');
+                `This script should not run with ${FORBIDDEN_PERMISSION}. Check deployment runasrole.`);
 
             context.response.setHeader({
                 name: 'Content-Type',
@@ -568,15 +572,27 @@ respect and supplement these permissions.
  */
 define(['N/record', 'N/runtime', 'N/log', 'N/error'], (record, runtime, log, error) => {
 
+    // getPermission() takes a permission ID, not a record type
+    const RECORD_PERMISSIONS = new Map([
+        ['customer', 'LIST_CUSTJOB'],
+        ['salesorder', 'TRAN_SALESORD']
+    ]);
+
     const onRequest = (context) => {
         const currentUser = runtime.getCurrentUser();
         const action = context.request.parameters.action;
         const recordType = context.request.parameters.recordType;
         const recordId = context.request.parameters.recordId;
 
+        const permissionId = RECORD_PERMISSIONS.get(recordType);
+        if (!permissionId) {
+            context.response.write(JSON.stringify({ error: 'Unsupported record type.' }));
+            return;
+        }
+
         // Check if user has permission for the record type
         const permission = currentUser.getPermission({
-            name: recordType
+            name: permissionId
         });
 
         // Permission levels: 0=None, 1=View, 2=Create, 3=Edit, 4=Full
