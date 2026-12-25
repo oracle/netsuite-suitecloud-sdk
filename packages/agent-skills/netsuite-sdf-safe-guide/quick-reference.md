@@ -610,7 +610,7 @@ See [appendix-perf-queries.md](references/appendices/appendix-perf-queries.md) f
 | 14 | SSS_TIME_LIMIT_EXCEEDED | Exceeded time limit | Break into smaller chunks, use yielding |
 | 15 | Client Script logs not appearing | `log.*` ignored on forms | Use `console.log()` instead |
 | 16 | Cache not shared between scripts | Using `cache.Scope.PRIVATE` | Use `cache.Scope.PUBLIC` for shared cache |
-| 17 | URLSearchParams not defined | Browser API in server-side code | Use manual string concat + `encodeURIComponent()` |
+| 17 | URL or URLSearchParams not defined | Browser API in server-side code | Parse URLs with a strict regular expression; build query strings with string concat + `encodeURIComponent()` |
 | 18 | SuiteQL returns no results with mainline | `mainline = 'F'` filter unreliable | Use `TransactionLine.item IS NOT NULL` |
 | 19 | CSS styles not applying in NetSuite | NetSuite's CSS overrides yours | Use `!important` and explicit values like `#FFFFFF` |
 | 20 | N/dataset formula fails silently | TO_CHAR, DECODE, NVL2, complex TRUNC | Use EXTRACT for dates, CASE WHEN for conditionals |

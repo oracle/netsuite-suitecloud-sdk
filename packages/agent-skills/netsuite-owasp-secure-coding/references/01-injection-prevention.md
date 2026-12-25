@@ -254,13 +254,14 @@ define(['N/http', 'N/url'], (http, url) => {
         return String(value).replace(/[\r\n\x00]/g, '');
     };
 
+    // The URL constructor is not available in server-side SuiteScript.
+    // This pattern accepts only https URLs, without user info, and captures the host.
+    const HTTPS_URL = /^https:\/\/([a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*)(?::(\d{1,5}))?(?=[/?#]|$)/i;
+
     const isAllowedRedirect = (redirectUrl) => {
-        try {
-            const parsed = new URL(redirectUrl);
-            return ALLOWED_REDIRECT_HOSTS.includes(parsed.hostname);
-        } catch (e) {
-            return false;
-        }
+        if (/[\s\\\u0000-\u001f]/.test(redirectUrl)) return false;
+        const match = HTTPS_URL.exec(redirectUrl);
+        return match !== null && ALLOWED_REDIRECT_HOSTS.includes(match[1].toLowerCase());
     };
 
     const onRequest = (context) => {

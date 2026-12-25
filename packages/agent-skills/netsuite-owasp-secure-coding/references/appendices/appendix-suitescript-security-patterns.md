@@ -399,12 +399,11 @@ define([], () => {
     function isValidUrl(value, allowedProtocols) {
         if (typeof value !== 'string' || value.length > MAX_URL_LENGTH) return false;
         allowedProtocols = allowedProtocols || ['https:'];
-        try {
-            const url = new URL(value);
-            return allowedProtocols.includes(url.protocol);
-        } catch (e) {
-            return false;
-        }
+        // The URL constructor is not available in server-side SuiteScript.
+        // This pattern requires a scheme and a host, and rejects user info.
+        if (/[\s\\\u0000-\u001f]/.test(value)) return false;
+        const match = /^([a-z][a-z0-9+.-]*:)\/\/[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*(?::\d{1,5})?(?=[/?#]|$)/i.exec(value);
+        return match !== null && allowedProtocols.includes(match[1].toLowerCase());
     }
 
     function isValidDate(value) {

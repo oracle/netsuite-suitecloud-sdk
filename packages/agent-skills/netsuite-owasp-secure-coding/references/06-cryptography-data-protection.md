@@ -401,18 +401,21 @@ function sendDataSecure(payload) {
 }
 
 // GOOD: URL validation helper
+// The URL constructor is not available in server-side SuiteScript.
+// This pattern accepts only https URLs, without user info.
+const HTTPS_URL = /^https:\/\/([a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*)(?::(\d{1,5}))?(?=[/?#]|$)/i;
+
 function validateSecureUrl(url) {
     if (typeof url !== 'string') {
         throw error.create({ name: 'INVALID_URL', message: 'URL must be a string.' });
     }
-    const parsed = new URL(url);
-    if (parsed.protocol !== 'https:') {
+    if (/[\s\\\u0000-\u001f]/.test(url) || !HTTPS_URL.test(url)) {
         throw error.create({
-            name: 'INSECURE_PROTOCOL',
-            message: `Protocol "${parsed.protocol}" is not allowed. Use HTTPS.`
+            name: 'INVALID_URL',
+            message: 'URL must be a well-formed HTTPS URL.'
         });
     }
-    return parsed.href;
+    return url;
 }
 ```
 
