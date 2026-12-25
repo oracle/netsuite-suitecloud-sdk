@@ -294,15 +294,25 @@ Permissions grouped by business function, useful when designing roles for specif
 - `REPO_WEBSTORE` — Web Store Report
 
 ### Custom Records
-Custom record permissions use the record's SDF script ID as the `permkey`. These do not appear in `permissions.json`.
+Custom record permissions use the record's SDF script ID, in square brackets, as the `permkey`. These do not appear in `permissions.json`.
 
-Format: `customrecord_<scriptid>`
+Format: `[customrecord_<scriptid>]`
 
-Example XML:
+The role and the custom record type must name each other. SDF validation fails if either side is missing.
+
+In the role object:
 ```xml
 <permission>
-  <permkey>customrecord_my_integration_log</permkey>
+  <permkey>[customrecord_my_integration_log]</permkey>
   <permlevel>EDIT</permlevel>
+</permission>
+```
+
+In the `<permissions>` element of the `customrecordtype` object:
+```xml
+<permission>
+  <permittedlevel>EDIT</permittedlevel>
+  <permittedrole>[customrole_my_integration]</permittedrole>
 </permission>
 ```
 

@@ -40,7 +40,7 @@ When standard roles are too restrictive or loose:
 
 ```xml
 <!-- SDF Custom Role Definition -->
-<customrole scriptid="customrole_rental_agent">
+<role scriptid="customrole_rental_agent">
     <name>Rental Agent</name>
     <centertype>BASIC</centertype>
     <permissions>
@@ -49,11 +49,20 @@ When standard roles are too restrictive or loose:
             <permlevel>EDIT</permlevel>
         </permission>
         <permission>
-            <permkey>customrecord_rental_agreement</permkey>
+            <permkey>[customrecord_rental_agreement]</permkey>
             <permlevel>FULL</permlevel>
         </permission>
     </permissions>
-</customrole>
+</role>
+```
+
+The `customrecord_rental_agreement` object must also name this role in its `<permissions>` element, or SDF validation fails:
+
+```xml
+<permission>
+    <permittedlevel>FULL</permittedlevel>
+    <permittedrole>[customrole_rental_agent]</permittedrole>
+</permission>
 ```
 
 > **Permkey Validation:** Validate all `<permkey>` values using the `netsuite-sdf-roles-and-permissions` skill. This skill provides an authoritative reference of 670+ NetSuite permission IDs. See [netsuite-sdf-roles-and-permissions](../../netsuite-sdf-roles-and-permissions/SKILL.md).
