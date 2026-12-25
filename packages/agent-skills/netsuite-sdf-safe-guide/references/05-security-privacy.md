@@ -67,15 +67,14 @@ The `<allroles>T</allroles>` element in scriptdeployment XML deploys the script 
 - Advanced Partner Center
 - Any custom external roles
 
-To make a script accessible to external/portal roles, you must add explicit `<audslctrole>` (audience selected role) elements within the `<scriptdeployment>` block:
+To make a script accessible to external/portal roles, you must add an `<audslctrole>` (audience selected role) element within the `<scriptdeployment>` block. Use one element, put each role's script ID in square brackets, and separate the roles with `|`. SDF validation rejects a second `<audslctrole>` element and IDs without brackets:
 
 ```xml
 <scriptdeployment scriptid="customdeploy_my_script">
   <isdeployed>T</isdeployed>
   <allroles>T</allroles>
   <!-- External roles require explicit audience entries -->
-  <audslctrole>CUSTOMROLE_CUSTOMER_CENTER</audslctrole>
-  <audslctrole>CUSTOMROLE_PARTNER_CENTER</audslctrole>
+  <audslctrole>[customrole_customer_center]|[customrole_partner_center]</audslctrole>
 </scriptdeployment>
 ```
 **Best Practice:** If external role access is not needed, `<allroles>T</allroles>` alone is sufficient. Document this decision in the script's description or a code comment.

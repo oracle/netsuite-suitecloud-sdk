@@ -341,13 +341,10 @@ bypasses all permission checks and is extremely dangerous.
         <scriptdeployment scriptid="customdeploy_data_export">
             <status>RELEASED</status>
             <!-- SAFE: Custom role with only the specific permissions needed -->
-            <runasrole>customrole_data_export</runasrole>
+            <runasrole>[customrole_data_export]</runasrole>
             <!-- Restrict which roles can access this deployment -->
             <allroles>F</allroles>
-            <roles>
-                <role>customrole_sales_manager</role>
-                <role>customrole_finance</role>
-            </roles>
+            <audslctrole>[customrole_sales_manager]|[customrole_finance]</audslctrole>
         </scriptdeployment>
     </scriptdeployments>
 </suitelet>
@@ -653,10 +650,7 @@ access control.
 <scriptdeployment scriptid="customdeploy_sensitive_report">
     <status>RELEASED</status>
     <allroles>F</allroles>
-    <roles>
-        <role>customrole_finance_director</role>
-        <role>customrole_cfo</role>
-    </roles>
+    <audslctrole>[customrole_finance_director]|[customrole_cfo]</audslctrole>
     <loglevel>AUDIT</loglevel>
     <!-- Only Finance Director and CFO can access this deployment -->
 </scriptdeployment>

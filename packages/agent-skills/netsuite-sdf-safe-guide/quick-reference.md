@@ -144,13 +144,13 @@ generate objects
 | Suitelet | YES | YES | |
 | Portlet | NO | YES | Omit runasrole to run as current user |
 | ClientScript | NO | NO | |
-| Restlet | NO | NO | |
+| Restlet | NO | YES | |
 | MapReduceScript | NO | NO | Uses NOTSCHEDULED status |
 | ScheduledScript | NO | NO | Uses NOTSCHEDULED status |
 | MassUpdateScript | NO | NO | |
 | WorkflowActionScript | NO | NO | Requires recordtype |
 
-**Important:** `<allroles>T</allroles>` selects **internal roles only**. For external roles (Customer Center, Partner Center, Vendor Center), add `<audslctrole>` elements to the scriptdeployment. See [05-security-privacy.md](references/05-security-privacy.md) for details.
+**Important:** `<allroles>T</allroles>` selects **internal roles only**. For external roles (Customer Center, Partner Center, Vendor Center), add one `<audslctrole>` element to the scriptdeployment, in the form `[customrole_a]|[customrole_b]`. See [05-security-privacy.md](references/05-security-privacy.md) for details.
 
 ---
 
@@ -241,7 +241,7 @@ src/
 </suitelet>
 ```
 
-### Restlet (No runasrole/allroles)
+### Restlet (No runasrole)
 ```xml
 <restlet scriptid="customscript_my_restlet">
   <name>My Restlet</name>

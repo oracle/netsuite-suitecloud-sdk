@@ -527,9 +527,7 @@ test scripts active in production.
     <status>TESTING</status>
     <title>TEST - Data Generator</title>
     <allroles>F</allroles>
-    <roles>
-        <role>customrole_developer</role>
-    </roles>
+    <audslctrole>[customrole_developer]</audslctrole>
 </scriptdeployment>
 
 <!-- Production deployment: reviewed, documented, restricted -->
@@ -538,9 +536,7 @@ test scripts active in production.
     <title>Order Processor</title>
     <loglevel>AUDIT</loglevel>
     <allroles>F</allroles>
-    <roles>
-        <role>customrole_order_management</role>
-    </roles>
+    <audslctrole>[customrole_order_management]</audslctrole>
 </scriptdeployment>
 ```
 
