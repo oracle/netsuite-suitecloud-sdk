@@ -321,11 +321,8 @@ define([], () => {
             value: 'no-store, no-cache, must-revalidate, private'
         });
 
-        // Enforce HTTPS
-        response.setHeader({
-            name: 'Strict-Transport-Security',
-            value: 'max-age=31536000; includeSubDomains'
-        });
+        // Do not set Strict-Transport-Security: NetSuite sends it,
+        // and setting it in a Suitelet throws SSS_INVALID_HEADER
 
         // Opt out of FLoC/Topics tracking
         response.setHeader({
@@ -349,7 +346,7 @@ define([], () => {
 > | `X-Content-Type-Options`      | Prevents MIME type sniffing attacks                |
 > | `X-Frame-Options`             | Prevents clickjacking via iframe embedding         |
 > | `Content-Security-Policy`     | Controls allowed resource sources                  |
-> | `Strict-Transport-Security`   | Enforces HTTPS connections                         |
+> | `Strict-Transport-Security`   | Enforces HTTPS connections. Sent by NetSuite; do not set it in a Suitelet |
 > | `Referrer-Policy`             | Controls referrer header information               |
 > | `Cache-Control`               | Prevents caching of sensitive data                 |
 > | `Permissions-Policy`          | Controls browser feature access                    |

@@ -168,7 +168,7 @@ category tag and severity indicator to support prioritization.
 - [ ] 81. **[CRITICAL][HEADERS]** Content-Security-Policy header set on all Suitelet responses.
 - [ ] 82. **[HIGH][HEADERS]** X-Content-Type-Options: nosniff is set on all responses.
 - [ ] 83. **[HIGH][HEADERS]** X-Frame-Options set to DENY or SAMEORIGIN as appropriate.
-- [ ] 84. **[HIGH][HEADERS]** Strict-Transport-Security header configured (HSTS).
+- [ ] 84. **[HIGH][HEADERS]** Suitelets do not set Strict-Transport-Security (HSTS); NetSuite sends it, and setting it throws `SSS_INVALID_HEADER`.
 - [ ] 85. **[MEDIUM][HEADERS]** Referrer-Policy header set to strict-origin-when-cross-origin or stricter.
 - [ ] 86. **[MEDIUM][HEADERS]** Permissions-Policy header restricts unnecessary browser features.
 

@@ -394,8 +394,7 @@ function sendDataSecure(payload) {
         url: url,
         body: JSON.stringify(payload),
         headers: {
-            'Content-Type': 'application/json',
-            'Strict-Transport-Security': 'max-age=31536000; includeSubDomains'
+            'Content-Type': 'application/json'
         }
     });
 }
