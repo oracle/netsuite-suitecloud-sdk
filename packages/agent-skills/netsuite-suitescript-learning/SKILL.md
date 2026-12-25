@@ -666,12 +666,13 @@ A: Nothing visible; the form has already been rendered and submitted. The button
 
 **Type 3: Error Identification**
 ```
-Q: This RESTlet deployment XML will fail. Why?
+Q: SDF ignores one element in this RESTlet deployment XML and gives a warning. Which one?
    <scriptdeployment>
-     <runasrole>ADMINISTRATOR</runasrole>
-     <allroles>T</allroles>
+     <runasrole>[customrole_my_role]</runasrole>
+     <allroles>F</allroles>
+     <audslctrole>[customrole_my_role]</audslctrole>
    </scriptdeployment>
-A: RESTlets do not support <runasrole> or <allroles> elements. These must be removed.
+A: <runasrole>. RESTlets do not support it. It should be removed.
 ```
 
 **Type 4: Best Practice**
@@ -1089,7 +1090,7 @@ record.commitLine({ sublistId: 'item' });
 | Element | UE | CS | Suitelet | RESTlet | Scheduled | MapReduce |
 |---------|----|----|----------|---------|-----------|-----------|
 | `<runasrole>` | YES | NO | YES | NO | NO | NO |
-| `<allroles>` | YES | NO | YES | NO | NO | NO |
+| `<allroles>` | YES | NO | YES | YES | NO | NO |
 | `<title>` | NO | NO | YES | YES | YES | YES |
 | `<recordtype>` | REQ | REQ | NO | NO | NO | NO |
 | Status | RELEASED | RELEASED | RELEASED | RELEASED | NOTSCHEDULED | NOTSCHEDULED |

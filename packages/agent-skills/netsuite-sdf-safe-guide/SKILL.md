@@ -570,7 +570,7 @@ This is a NetSuite SDF requirement. Paths without brackets will cause deployment
 - UserEventScript requires a record type; prompt the user for it.
 - Entry points are defined in the JS file: beforeLoad, beforeSubmit, afterSubmit.
 - Requires SERVERSIDESCRIPTING feature in manifest.xml.
-- `<allroles>T</allroles>` selects **internal roles only**. If the script needs to be accessible to external/portal roles (for example, Customer Center or Partner Center), add `<audslctrole>` elements for each external role.
+- `<allroles>T</allroles>` selects **internal roles only**. If the script needs to be accessible to external/portal roles (for example, Customer Center or Partner Center), add one `<audslctrole>` element that lists each external role: `[customrole_a]|[customrole_b]`.
 
 ---
 
@@ -604,7 +604,7 @@ This is a NetSuite SDF requirement. Paths without brackets will cause deployment
 - Entry point is defined in the JS file: onRequest.
 - Requires SERVERSIDESCRIPTING feature in manifest.xml.
 - **`<isonline>F</isonline>` is required** — this ensures the Suitelet requires authentication. NEVER set `<isonline>T</isonline>` unless the Suitelet is explicitly designed for anonymous/public access (for example, a customer-facing portal page). Suitelets that create, modify, or query data must ALWAYS require login. While NetSuite defaults to `F` when omitted, always include it explicitly to prevent accidental exposure. See Pitfall #135.
-- `<allroles>T</allroles>` selects **internal roles only** — if the script needs to be accessible to external/portal roles (for example, Customer Center or Partner Center), add `<audslctrole>` elements for each external role.
+- `<allroles>T</allroles>` selects **internal roles only** — if the script needs to be accessible to external/portal roles (for example, Customer Center or Partner Center), add one `<audslctrole>` element that lists each external role: `[customrole_a]|[customrole_b]`.
 
 ---
 
@@ -737,7 +737,7 @@ define(['N/search', 'N/ui/serverWidget'], (search, serverWidget) => {
 **Notes:**
 - Entry points are defined in the JS file: get, post, put, delete.
 - Requires SERVERSIDESCRIPTING feature in manifest.xml.
-- **DEPLOYMENT FIX:** Restlet does NOT support `<runasrole>` or `<allroles>` in deployment.
+- **DEPLOYMENT FIX:** Restlet does NOT support `<runasrole>` in deployment. SDF validation ignores it with a warning. `<allroles>` and `<audslctrole>` are accepted.
 
 ---
 
@@ -785,7 +785,7 @@ define(['N/search', 'N/ui/serverWidget'], (search, serverWidget) => {
 - Portlet requires SERVERSIDESCRIPTING feature in manifest.xml (like Suitelet and Restlet).
 - Portlet **omits `<runasrole>`** intentionally - per NetSuite documentation, omitting this tag causes the script to run as the current user's role (the user viewing the dashboard).
 - The `<portlettype>` element is at the portlet level, NOT inside scriptdeployment.
-- `<allroles>T</allroles>` selects **internal roles only** — if the portlet needs to be accessible to external/portal roles (for example, Customer Center or Partner Center), add `<audslctrole>` elements for each external role.
+- `<allroles>T</allroles>` selects **internal roles only** — if the portlet needs to be accessible to external/portal roles (for example, Customer Center or Partner Center), add one `<audslctrole>` element that lists each external role: `[customrole_a]|[customrole_b]`.
 
 ---
 
@@ -1640,7 +1640,7 @@ When implementing this skill, ensure:
 ### Deployment Configuration
 - [ ] **`<runasrole>` ONLY for**: UserEventScript, Suitelet (Portlet intentionally omits to run as current user)
 - [ ] **`<runasrole>` NOT supported for**: ClientScript, Restlet, ScheduledScript, MapReduceScript, MassUpdateScript, WorkflowActionScript
-- [ ] **`<allroles>` ONLY for**: UserEventScript, Suitelet, Portlet
+- [ ] **`<allroles>` ONLY for**: UserEventScript, Suitelet, Portlet, Restlet
 - [ ] **`<status>NOTSCHEDULED`** for: ScheduledScript, MapReduceScript
 - [ ] **`<status>RELEASED`** for: All other script types with deployments
 - [ ] Required fields are prompted for (recordtype for ClientScript, UserEventScript, MassUpdateScript, WorkflowActionScript).
@@ -1697,7 +1697,7 @@ When implementing this skill, ensure:
     - Using wrong status will cause deployment to FAIL.
 12. **Prefix Usage**: `custtoolset_` for CustomTool (2026.1+; legacy `customtool_`), `customscript_` for all other script types (no script type suffix).
 13. **Run As Role - Not Supported**: `<runasrole>` is NOT valid for: ClientScript, Restlet, ScheduledScript, MapReduceScript, MassUpdateScript, WorkflowActionScript. Only Suitelet, UserEventScript, and Portlet support it (Portlet intentionally omits to run as current user).
-14. **All Roles Access - Not Supported**: `<allroles>` is NOT valid for: ClientScript, Restlet, ScheduledScript, MapReduceScript, MassUpdateScript, WorkflowActionScript.
+14. **All Roles Access - Not Supported**: `<allroles>` is NOT valid for: ClientScript, ScheduledScript, MapReduceScript, MassUpdateScript, WorkflowActionScript.
 15. **Title - Not Supported**: `<title>` is NOT valid for: ClientScript, MassUpdateScript, WorkflowActionScript, UserEventScript.
 16. **XML Character Encoding**: NEVER use HTML entities (`&lt;`, `&gt;`) for XML tag brackets - always use literal `<` and `>` characters.
 17. **Scripts Without Deployments**: BundleInstallationScript, SDFInstallationScript, and CustomTool do NOT have scriptdeployments structure.
@@ -1761,7 +1761,7 @@ When implementing this skill, ensure:
 72. **Not Logging Redacted Audit Trail in CustomTool**: Always `log.audit()` on entry and completion, but log only redacted metadata: tool name, non-sensitive `requestId`, row/formula counts, and elapsed time. Never log raw params or response bodies. Without a redacted audit trail, debugging production issues is difficult; with raw logs, the tool can leak sensitive AI/user input. Note: NetSuite 2026.1+ provides execution logs at **Customization > Scripting > Script Execution Logs** — but `log.audit()` in code is still required to populate them.
 73. **Returning Non-Serializable Objects from CustomTool**: The runtime serializes the return value to JSON. Functions, circular references, `undefined` values, and class instances with non-enumerable properties silently fail or produce empty results. Always return plain objects with primitive values, arrays, and nested plain objects.
 74. **Missing ERP Feature Dependencies in manifest.xml**: Custom fields applied to transaction bodies (`custbody_*`) or items (`custitem_*`) require the corresponding ERP features (RECEIVABLES, PAYABLES, INVENTORY, ASSEMBLIES, etc.) declared in manifest.xml. Without these declarations, `suitecloud project:validate` warns for every affected field — and the warnings multiply (N fields × M missing features). Fix once in manifest.xml to silence all warnings.
-75. **`<allroles>T</allroles>` Selects Internal Roles Only**: Setting `<allroles>T</allroles>` on a scriptdeployment only makes the script available to internal NetSuite roles. To include external roles (Customer Center, Partner Center, Vendor Center), you must also add `<audslctrole>` elements listing each external role. This applies to all script types that support `<allroles>` — not just SPAs (see also Pitfall #57 for SPA-specific behavior).
+75. **`<allroles>T</allroles>` Selects Internal Roles Only**: Setting `<allroles>T</allroles>` on a scriptdeployment only makes the script available to internal NetSuite roles. To include external roles (Customer Center, Partner Center, Vendor Center), you must also add one `<audslctrole>` element listing each external role, in the form `[customrole_a]|[customrole_b]`. A second `<audslctrole>` element fails SDF validation. This applies to all script types that support `<allroles>` — not just SPAs (see also Pitfall #57 for SPA-specific behavior).
 76. **Treating System Contention as a Code Defect**: SDF deployment errors containing "system contention caused by operations on other objects" are transient infrastructure failures — NOT code bugs. Do not attempt to fix code or rerun `suitecloud project:validate`. Instead, wait and retry the deployment during off-peak hours. The Issue Fixer loop should not count contention failures against its retry limit.
 77. **Undeclared Features Pass Validation but Fail in Target Accounts**: Feature dependencies not declared in manifest.xml are silently ignored in development accounts where features are enabled by default, but generate blocking warnings or failures in target/production accounts where features like RECEIVABLES or INVENTORY may be disabled. Always declare all feature dependencies explicitly, even if your dev account doesn't require them.
 78. **UIF Modal Missing `owner` Prop — Critical**: The `owner` property is the **only required property** in `Window.Options` (parent of Modal). Without it, UIF throws `"Property 'owner' must be any of: instance of Da, instance of Hr or Element"` and `"Cannot detach Component that is currently being updated"`. **Fix**: Create a `useRef`, attach it to the root component via `ref={myRef}`, and pass `owner={myRef}` to every Modal. Each component file needs its own ref (for example, `settingsRef`, `calendarRef`, `dashboardRef`). The `opened` prop is NOT a constructor option — use conditional rendering to show/hide modals. `Modal.DeprecatedNoOwner` exists but is deprecated and must NOT be used.
@@ -1980,7 +1980,7 @@ return { validateLine, sublistChanged };
 
 133. **`appliestojob` Ignored in SDF Entity Custom Field XML**: Adding `<appliestojob>T</appliestojob>` to an `entitycustomfield` Object XML generates a warning during deployment: "The appliestojob object field is invalid or not supported and will be ignored." The field deploys but does NOT appear on Project/Job records. The "Applies To" entity type settings for entity custom fields cannot be set via SDF. They must be configured manually in the UI after deployment (Customization > Entity Fields > edit > Applies To subtab > check Project/Job).
 
-134. **Restrict Saved Search Creator Suitelet Execution and Audience**: When using the Saved Search Creator Suitelet pattern to programmatically create saved searches (because SDF cannot create them from hand-written XML), do not combine elevated execution with broad audience. For self-service creation, omit `<runasrole>` so the Suitelet runs as Current Role and only creates searches the current user is permitted to create; use `<allroles>T</allroles>` only when every internal role is intentionally allowed to use that self-service flow. For controlled one-time bootstrap, prefer a least-privilege custom execution role and explicit `<audslctrole>` entries for admins/developers. Use `<runasrole>ADMINISTRATOR</runasrole>` only when no lower-privilege role can perform the task, and then never pair it with `<allroles>T</allroles>`. After the saved search is created and imported into SDF, set `<isinactive>T</isinactive>` on the Suitelet to deactivate it or remove it entirely. Do not set `isPublic = true` by default; public saved searches require explicit business approval.
+134. **Restrict Saved Search Creator Suitelet Execution and Audience**: When using the Saved Search Creator Suitelet pattern to programmatically create saved searches (because SDF cannot create them from hand-written XML), do not combine elevated execution with broad audience. For self-service creation, omit `<runasrole>` so the Suitelet runs as Current Role and only creates searches the current user is permitted to create; use `<allroles>T</allroles>` only when every internal role is intentionally allowed to use that self-service flow. For controlled one-time bootstrap, prefer a least-privilege custom execution role and an explicit `<audslctrole>` element for admins/developers. Use `<runasrole>ADMINISTRATOR</runasrole>` only when no lower-privilege role can perform the task, and then never pair it with `<allroles>T</allroles>`. After the saved search is created and imported into SDF, set `<isinactive>T</isinactive>` on the Suitelet to deactivate it or remove it entirely. Do not set `isPublic = true` by default; public saved searches require explicit business approval.
 
 135. **Suitelet `<isonline>` Must Be Explicitly Set to `F` — Security Critical**: The `<isonline>` element in a Suitelet script deployment controls whether the Suitelet is accessible without authentication. When set to `T`, **anyone with the URL can execute the Suitelet without logging in**. This is a severe security risk for any Suitelet that creates, modifies, queries, or deletes data. **Always include `<isonline>F</isonline>` explicitly in every Suitelet deployment.** While NetSuite defaults to `F` when the element is omitted, relying on implicit defaults is dangerous; a developer unfamiliar with the default may add `<isonline>T</isonline>` during a quick edit without understanding the consequences. The only legitimate use of `<isonline>T</isonline>` is for Suitelets specifically designed as public-facing pages (for example, anonymous feedback forms or public catalog pages); and even then, the Suitelet must validate all input, implement rate limiting, and never expose internal data. **The Saved Search Creator Suitelet pattern MUST NEVER be available without login**. If it runs with elevated permissions and creates saved searches, unauthenticated access would allow an attacker to create searches in your account. BAD: `<isonline>T</isonline>` or omitting `<isonline>` entirely on data-modifying Suitelets. GOOD: `<isonline>F</isonline>` with a security comment explaining the requirement.
 

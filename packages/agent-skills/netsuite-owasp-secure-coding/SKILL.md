@@ -1182,12 +1182,9 @@ permission checks.
 <!-- ===== GOOD: Purpose-built role with minimum permissions ===== -->
 <scriptdeployment scriptid="customdeploy_data_export">
     <status>RELEASED</status>
-    <runasrole>customrole_data_export</runasrole>
+    <runasrole>[customrole_data_export]</runasrole>
     <allroles>F</allroles>
-    <roles>
-        <role>customrole_sales_manager</role>
-        <role>customrole_finance</role>
-    </roles>
+    <audslctrole>[customrole_sales_manager]|[customrole_finance]</audslctrole>
 </scriptdeployment>
 ```
 
@@ -1215,10 +1212,7 @@ role in the system, including low-privilege roles that should never reach the sc
 <scriptdeployment scriptid="customdeploy_salary_report">
     <status>RELEASED</status>
     <allroles>F</allroles>
-    <roles>
-        <role>customrole_hr_manager</role>
-        <role>customrole_payroll</role>
-    </roles>
+    <audslctrole>[customrole_hr_manager]|[customrole_payroll]</audslctrole>
 </scriptdeployment>
 ```
 

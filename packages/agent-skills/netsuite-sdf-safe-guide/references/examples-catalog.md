@@ -471,7 +471,7 @@ These automations solve limitations of the SuiteCloud Development Framework (SDF
 - Script type: Suitelet (onRequest)
 - Complexity: Simple
 - Key modules: N/search, N/ui/serverWidget
-- Deployment: omit `<runasrole>` for Current Role execution, or use a least-privilege custom role with explicit `<audslctrole>` audience entries; never pair elevated execution with `<allroles>T</allroles>`
+- Deployment: omit `<runasrole>` for Current Role execution, or use a least-privilege custom role with an explicit `<audslctrole>` audience; never pair elevated execution with `<allroles>T</allroles>`
 - Post-creation: Import with `suitecloud object:import --type savedsearch --scriptid customsearch_xxx --destinationfolder /Objects`
 - See SKILL.md Pitfall #125 and #134 for full details
 
