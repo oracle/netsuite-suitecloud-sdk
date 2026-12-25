@@ -731,10 +731,11 @@ Valid `@NScriptType` values:
 - `ScheduledScript`
 - `SDFInstallationScript`
 - `SpaServerScript`
-- `SpaClientScript`
 - `Suitelet`
 - `UserEventScript`
 - `WorkflowActionScript`
+
+SPA client scripts do not use `@NScriptType`.
 
 ---
 

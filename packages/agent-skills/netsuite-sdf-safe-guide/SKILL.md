@@ -137,7 +137,7 @@ When reviewing code or answering questions:
 | 8 | **ScheduledScript** | `ScheduledScript` | Scripts that run on a schedule |
 | 9 | **SDFInstallationScript** | `SDFInstallationScript` | Scripts that run during SDF project deployment |
 | 10 | **SpaServerScript** | `SpaServerScript` | Server-side initialization for Single Page Applications |
-| 11 | **SpaClientScript** | `SpaClientScript` | Client-side rendering for Single Page Applications |
+| 11 | **SpaClientScript** | None (omit the tag) | Client-side rendering for Single Page Applications |
 | 12 | **Suitelet** | `Suitelet` | Custom pages and forms |
 | 13 | **UserEventScript** | `UserEventScript` | Server-side scripts triggered by record events |
 | 14 | **WorkflowActionScript** | `WorkflowActionScript` | Custom actions for workflows |
@@ -1732,7 +1732,7 @@ When implementing this skill, ensure:
 43. **SSS_USAGE_LIMIT_EXCEEDED**: Script exceeded its usage unit limit. User Event/Suitelet/Client have only 1,000 units. Use `getRemainingUsage()` to check before expensive operations. Consider Map/Reduce for heavy processing.
 44. **SSS_TIME_LIMIT_EXCEEDED**: Script exceeded time limit (300s for most scripts, 3,600s for Scheduled/Map-Reduce). Break long operations into smaller chunks or use Map/Reduce with built-in yielding.
 45. **Client Script log.* Ignored**: When a Client Script is attached to a form via deployment, `log.debug()`, `log.audit()`, etc. are **silently ignored**. Use `console.log()` instead for browser debugging.
-46. **Search Results Truncated**: Standard searches return max 1,000 records; saved searches max 4,000. If you need more, use pagination with `runPaged()` or SuiteQL with OFFSET.
+46. **Search Results Truncated**: Standard searches return max 1,000 records; saved searches max 4,000. If you need more, use `runPaged()` for searches or `query.runSuiteQLPaged()` for SuiteQL. Do not page with `OFFSET`: SuiteQL accepts it but ignores it, so every page returns the first rows.
 47. **Using record.load() for Single Fields**: `record.load()` costs 5-10 units. For reading a few fields, use `search.lookupFields()` which costs only 1 unit - 5-10x cheaper.
 48. **Heavy Processing in User Event**: User Event Scripts have only 1,000 units and 300 second limit. Offload heavy work to Scheduled Script or Map/Reduce using `task.create()`.
 49. **Not Checking Governance in Loops**: Always check `getRemainingUsage()` before each iteration in loops that perform record operations. Failing to do so causes abrupt script termination.

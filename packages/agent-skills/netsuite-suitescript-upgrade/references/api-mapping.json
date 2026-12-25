@@ -1717,7 +1717,7 @@
         { "ss1Param": "doSourcing", "ss2Param": "options.enableSourcing", "notes": "Nested in options" }
       ],
       "breakingChanges": ["fields+values merged into single values object"],
-      "notes": "Update fields without loading record. Governance: 10 units (less than load+save of 30 units).",
+      "notes": "Update fields without loading record. Governance: 10 units for transactions, 2 for custom records, 5 for other records (less than load+save).",
       "category": "record",
       "context": "server"
     },
