@@ -42,15 +42,15 @@ log.audit('PERF_TIMING', JSON.stringify({
 
 ### Reusable Helper
 
-All script type patterns below use this shared helper:
+All script type patterns below use this shared helper. It reads the parameter when an entry point runs, because `getParameter()` is not available while NetSuite runs the `define()` callback to create the script record:
 
 ```javascript
-const PERF_ENABLED = runtime.getCurrentScript().getParameter({
+const isPerfEnabled = () => runtime.getCurrentScript().getParameter({
     name: 'custscript_perf_timing'
 });
 
 const _logPerf = (entry, startTime) => {
-    if (!PERF_ENABLED) return;
+    if (!isPerfEnabled()) return;
     log.audit('PERF_TIMING', JSON.stringify({
         script: runtime.getCurrentScript().id,
         deploy: runtime.getCurrentScript().deploymentId,
@@ -74,12 +74,12 @@ const _logPerf = (entry, startTime) => {
  * @NScriptType UserEventScript
  */
 define(['N/runtime', 'N/log'], (runtime, log) => {
-    const PERF_ENABLED = runtime.getCurrentScript().getParameter({
+    const isPerfEnabled = () => runtime.getCurrentScript().getParameter({
         name: 'custscript_perf_timing'
     });
 
     const _logPerf = (entry, startTime) => {
-        if (!PERF_ENABLED) return;
+        if (!isPerfEnabled()) return;
         log.audit('PERF_TIMING', JSON.stringify({
             script: runtime.getCurrentScript().id,
             deploy: runtime.getCurrentScript().deploymentId,
@@ -129,12 +129,12 @@ define(['N/runtime', 'N/log'], (runtime, log) => {
  * @NScriptType Suitelet
  */
 define(['N/runtime', 'N/log'], (runtime, log) => {
-    const PERF_ENABLED = runtime.getCurrentScript().getParameter({
+    const isPerfEnabled = () => runtime.getCurrentScript().getParameter({
         name: 'custscript_perf_timing'
     });
 
     const _logPerf = (entry, startTime) => {
-        if (!PERF_ENABLED) return;
+        if (!isPerfEnabled()) return;
         log.audit('PERF_TIMING', JSON.stringify({
             script: runtime.getCurrentScript().id,
             deploy: runtime.getCurrentScript().deploymentId,
@@ -166,12 +166,12 @@ define(['N/runtime', 'N/log'], (runtime, log) => {
  * @NScriptType Restlet
  */
 define(['N/runtime', 'N/log'], (runtime, log) => {
-    const PERF_ENABLED = runtime.getCurrentScript().getParameter({
+    const isPerfEnabled = () => runtime.getCurrentScript().getParameter({
         name: 'custscript_perf_timing'
     });
 
     const _logPerf = (entry, startTime) => {
-        if (!PERF_ENABLED) return;
+        if (!isPerfEnabled()) return;
         log.audit('PERF_TIMING', JSON.stringify({
             script: runtime.getCurrentScript().id,
             deploy: runtime.getCurrentScript().deploymentId,
@@ -214,12 +214,12 @@ define(['N/runtime', 'N/log'], (runtime, log) => {
  * @NScriptType ScheduledScript
  */
 define(['N/runtime', 'N/log', 'N/search'], (runtime, log, search) => {
-    const PERF_ENABLED = runtime.getCurrentScript().getParameter({
+    const isPerfEnabled = () => runtime.getCurrentScript().getParameter({
         name: 'custscript_perf_timing'
     });
 
     const _logPerf = (entry, startTime, extra) => {
-        if (!PERF_ENABLED) return;
+        if (!isPerfEnabled()) return;
         log.audit('PERF_TIMING', JSON.stringify({
             script: runtime.getCurrentScript().id,
             deploy: runtime.getCurrentScript().deploymentId,
@@ -270,12 +270,12 @@ define(['N/runtime', 'N/log', 'N/search'], (runtime, log, search) => {
  * @NScriptType MapReduceScript
  */
 define(['N/runtime', 'N/log'], (runtime, log) => {
-    const PERF_ENABLED = runtime.getCurrentScript().getParameter({
+    const isPerfEnabled = () => runtime.getCurrentScript().getParameter({
         name: 'custscript_perf_timing'
     });
 
     const _logPerf = (entry, startTime, extra) => {
-        if (!PERF_ENABLED) return;
+        if (!isPerfEnabled()) return;
         log.audit('PERF_TIMING', JSON.stringify({
             script: runtime.getCurrentScript().id,
             deploy: runtime.getCurrentScript().deploymentId,
@@ -389,7 +389,7 @@ define(['N/currentRecord'], (currentRecord) => {
  */
 define(['N/runtime', 'N/log'], (runtime, log) => {
     const TOOL_NAME = 'myToolFunction';
-    const PERF_ENABLED = runtime.getCurrentScript().getParameter({
+    const isPerfEnabled = () => runtime.getCurrentScript().getParameter({
         name: 'custscript_perf_timing'
     });
     const getRequestId = (params) => {
@@ -408,7 +408,7 @@ define(['N/runtime', 'N/log'], (runtime, log) => {
             // ... tool logic ...
             const result = { success: true, requestId, data: {} };
 
-            if (PERF_ENABLED) {
+            if (isPerfEnabled()) {
                 log.audit('PERF_TIMING', JSON.stringify({
                     tool: TOOL_NAME,
                     requestId: requestId,
@@ -472,7 +472,7 @@ Enable/disable timing without redeployment by using a script parameter:
 
 **2. Read in script:**
 ```javascript
-const PERF_ENABLED = runtime.getCurrentScript().getParameter({
+const isPerfEnabled = () => runtime.getCurrentScript().getParameter({
     name: 'custscript_perf_timing'
 });
 ```
@@ -538,7 +538,7 @@ const map = (context) => {
     const _start = Date.now();
     // ... business logic ...
 
-    if (Math.random() < SAMPLE_RATE && PERF_ENABLED) {
+    if (Math.random() < SAMPLE_RATE && isPerfEnabled()) {
         _logPerf('map_sample', _start, { key: context.key });
     }
 };
@@ -558,7 +558,7 @@ At 10,000 keys, this produces ~100 log entries instead of 10,000 — a 99% reduc
 
 When generating code in **Standard** or **Expert** mode, include:
 1. The `custscript_perf_timing` parameter in the Object XML
-2. The `PERF_ENABLED` check and `_logPerf` helper in the script
+2. The `isPerfEnabled` check and `_logPerf` helper in the script
 3. `try/finally` blocks around each entry point
 
 When generating code in **Assisted** mode, omit all PERF_TIMING code to keep scripts simple and focused on business logic.

@@ -794,8 +794,8 @@ indefinitely, increasing the window for session hijacking.
 ```javascript
 // ===== BAD: TTL of 0 (no expiration) =====
 define(['N/cache'], (cache) => {
-    const sessionCache = cache.getCache({ name: 'SESSIONS' });
     const createSession = (userId) => {
+        const sessionCache = cache.getCache({ name: 'SESSIONS' });
         // VULNERABLE: session never expires
         sessionCache.put({ key: userId, value: '{}', ttl: 0 });
     };
@@ -808,9 +808,8 @@ define(['N/cache', 'N/log'], (cache, log) => {
     const SESSION_TTL = 1800; // 30 minutes sliding
     const MAX_ABSOLUTE_MS = 8 * 60 * 60 * 1000; // 8 hours absolute
 
-    const sessionCache = cache.getCache({ name: 'SESSIONS' });
-
     const validateSession = (sessionId, currentUserId) => {
+        const sessionCache = cache.getCache({ name: 'SESSIONS' });
         const raw = sessionCache.get({ key: sessionId });
         if (!raw) return { valid: false, reason: 'expired' };
 
@@ -1861,9 +1860,9 @@ define(['N/cache', 'N/runtime', 'N/error'], (cache, runtime, error) => {
     const LIMIT = 100;
     const WINDOW = 3600;
 
-    const rateLimitCache = cache.getCache({ name: 'rate_limit', scope: cache.Scope.PUBLIC });
-
     const checkRateLimit = () => {
+        // Call getCache() here, not at module scope
+        const rateLimitCache = cache.getCache({ name: 'rate_limit', scope: cache.Scope.PUBLIC });
         const key = String(runtime.getCurrentUser().id);
         const count = parseInt(rateLimitCache.get({ key: key }) || '0', 10);
         if (count >= LIMIT) {
@@ -2145,19 +2144,20 @@ define([], () => {
  * @NScriptType Suitelet
  */
 define(['N/cache', 'N/crypto/random', 'N/runtime', 'N/error'], (cache, random, runtime, error) => {
-    const csrfCache = cache.getCache({ name: 'csrf_tokens', scope: cache.Scope.PRIVATE });
+    // Call getCache() from an entry point, not at module scope
+    const getCsrfCache = () => cache.getCache({ name: 'csrf_tokens', scope: cache.Scope.PRIVATE });
 
     const generateCsrfToken = () => {
         const token = random.generateUUID().replace(/-/g, '');
-        csrfCache.put({ key: token, value: 'valid', ttl: 1800 });
+        getCsrfCache().put({ key: token, value: 'valid', ttl: 1800 });
         return token;
     };
 
     const validateCsrfToken = (token) => {
-        if (!token || csrfCache.get({ key: token }) !== 'valid') {
+        if (!token || getCsrfCache().get({ key: token }) !== 'valid') {
             throw error.create({ name: 'CSRF_INVALID', message: 'Invalid or expired CSRF token.' });
         }
-        csrfCache.remove({ key: token }); // Single-use
+        getCsrfCache().remove({ key: token }); // Single-use
     };
 
     const escapeHtml = (s) => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
@@ -2374,9 +2374,9 @@ define(['N/log'], (log) => {
  */
 define(['N/log', 'N/cache', 'N/email', 'N/runtime'], (log, cache, email, runtime) => {
     const ALERT_THRESHOLD = 5;
-    const failureCache = cache.getCache({ name: 'auth_failures', scope: cache.Scope.PUBLIC });
 
     const onAuthFailure = (userId) => {
+        const failureCache = cache.getCache({ name: 'auth_failures', scope: cache.Scope.PUBLIC });
         const key = 'fail_' + userId;
         const count = parseInt(failureCache.get({ key: key }) || '0', 10) + 1;
         failureCache.put({ key: key, value: String(count), ttl: 900 }); // 15-minute window

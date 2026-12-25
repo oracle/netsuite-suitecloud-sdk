@@ -411,13 +411,13 @@ function parseDate(str) {
 }
 ```
 
-12. **Calling N/ API modules at `define()` callback scope causes `SUITESCRIPT_API_UNAVAILABLE_IN_DEFINE`** — All SuiteScript API modules (`N/runtime`, `N/record`, `N/query`, etc.) are injected into the `define()` callback but are **not available for use during callback execution**. They only become available when an entry point function (`execute`, `onRequest`, `beforeSubmit`, etc.) is invoked by the platform. Calling `runtime.getCurrentScript()`, `record.load()`, or any N/ API at module scope causes deployment failure with error: `SUITESCRIPT_API_UNAVAILABLE_IN_DEFINE: All SuiteScript API Modules are unavailable while executing your define callback`. **Fix**: use lazy initialization — declare variables as `null` at module scope and initialize them on first access inside a getter function that's only called from entry points.
+12. **Calling N/ API modules at `define()` callback scope causes `SUITESCRIPT_API_UNAVAILABLE_IN_DEFINE`** — All SuiteScript API modules (`N/runtime`, `N/record`, `N/query`, etc.) are injected into the `define()` callback, but most of their members are **not available while NetSuite runs the callback to create the script record**. Call them only from an entry point function (`execute`, `onRequest`, `beforeSubmit`, etc.). Calling `Script.getParameter()`, `cache.getCache()`, `record.load()`, or most other N/ APIs at module scope makes the first deployment fail with error: `SUITESCRIPT_API_UNAVAILABLE_IN_DEFINE: All SuiteScript API Modules are unavailable while executing your define callback`. Some of these calls, such as `getParameter()` and `getCache()`, work when the script record already exists, so the error may appear only when the script is deployed to another account. **Fix**: use lazy initialization — declare variables as `null` at module scope and initialize them on first access inside a getter function that's only called from entry points.
 
 ```javascript
 // BAD . Runtime API called at define() time.
 define(['N/runtime', 'N/log'], (runtime, log) => {
-    const script = runtime.getCurrentScript();  // FAILS at deploy time
-    const PERF_ENABLED = script.getParameter({ name: 'custscript_perf' });
+    const script = runtime.getCurrentScript();
+    const PERF_ENABLED = script.getParameter({ name: 'custscript_perf' });  // FAILS when the script record is created
     const execute = (context) => { /* ... */ };
     return { execute };
 });

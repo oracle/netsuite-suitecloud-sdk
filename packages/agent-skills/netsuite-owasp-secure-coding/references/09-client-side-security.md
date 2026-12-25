@@ -209,7 +209,8 @@ function onRequest(context) {
 // GOOD: CSRF token generation and validation
 define(['N/crypto', 'N/encode', 'N/runtime', 'N/cache', 'N/log'], (crypto, encode, runtime, cache, log) => {
 
-    const CSRF_CACHE = cache.getCache({ name: 'csrfTokens', scope: cache.Scope.PRIVATE });
+    // Call getCache() from an entry point, not at module scope
+    const getCsrfCache = () => cache.getCache({ name: 'csrfTokens', scope: cache.Scope.PRIVATE });
 
     function generateCsrfToken(sessionId) {
         const keyGuid = runtime.getCurrentScript()
@@ -228,7 +229,7 @@ define(['N/crypto', 'N/encode', 'N/runtime', 'N/cache', 'N/log'], (crypto, encod
         const token = timestamp + '.' + hmac.digest({ outputEncoding: encode.Encoding.HEX });
 
         // Store token in cache for validation
-        CSRF_CACHE.put({ key: token, value: 'valid', ttl: 3600 }); // 1 hour TTL
+        getCsrfCache().put({ key: token, value: 'valid', ttl: 3600 }); // 1 hour TTL
         return token;
     }
 
@@ -236,7 +237,7 @@ define(['N/crypto', 'N/encode', 'N/runtime', 'N/cache', 'N/log'], (crypto, encod
         if (!token || typeof token !== 'string') return false;
 
         // Check cache
-        const cached = CSRF_CACHE.get({ key: token });
+        const cached = getCsrfCache().get({ key: token });
         if (cached !== 'valid') return false;
 
         // Verify HMAC
@@ -264,7 +265,7 @@ define(['N/crypto', 'N/encode', 'N/runtime', 'N/cache', 'N/log'], (crypto, encod
         const expected = hmac.digest({ outputEncoding: encode.Encoding.HEX });
 
         // Invalidate token after use (one-time use)
-        CSRF_CACHE.remove({ key: token });
+        getCsrfCache().remove({ key: token });
 
         return constantTimeCompare(signature, expected);
     }

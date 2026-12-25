@@ -452,12 +452,12 @@ define(['N/cache', 'N/runtime', 'N/error'], function (cache, runtime, error) {
     var RATE_LIMIT = 100;   // max requests
     var WINDOW_SEC = 3600;  // per hour
 
-    var rateLimitCache = cache.getCache({
-        name: 'rate_limit',
-        scope: cache.Scope.PUBLIC
-    });
-
     function checkRateLimit() {
+        // Call getCache() here, not at module scope
+        var rateLimitCache = cache.getCache({
+            name: 'rate_limit',
+            scope: cache.Scope.PUBLIC
+        });
         var userId = String(runtime.getCurrentUser().id);
         var count = parseInt(rateLimitCache.get({ key: userId }) || '0', 10);
         if (count >= RATE_LIMIT) {

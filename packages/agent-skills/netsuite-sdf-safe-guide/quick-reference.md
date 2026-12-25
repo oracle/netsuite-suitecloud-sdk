@@ -530,12 +530,12 @@ For script types without native timing (User Event, Suitelet, RESTlet):
 
 ```javascript
 // Gate behind toggle (always OFF by default).
-const PERF_ENABLED = runtime.getCurrentScript().getParameter({
+const isPerfEnabled = () => runtime.getCurrentScript().getParameter({
     name: 'custscript_perf_timing'
 });
 
 const _logPerf = (entry, startTime) => {
-    if (!PERF_ENABLED) return;
+    if (!isPerfEnabled()) return;
     log.audit('PERF_TIMING', JSON.stringify({
         script: runtime.getCurrentScript().id,
         deploy: runtime.getCurrentScript().deploymentId,
@@ -694,7 +694,7 @@ See [appendix-perf-queries.md](references/appendices/appendix-perf-queries.md) f
 | 126 | `MANUFACTURING` feature in manifest.xml fails validation | `MANUFACTURING` is not a valid SDF feature ID | Use `ASSEMBLIES` for work orders and assembly items. Cross-reference appendix-manifest-features.md |
 | 127 | Mandatory script parameter fails SDF deploy | `<ismandatory>T</ismandatory>` on `<scriptcustomfield>` — SDF cannot supply a value at deploy time | Set `<ismandatory>F</ismandatory>` in Object XML. Validate the parameter at runtime in the script entry point (null check + `log.error` + early return) |
 | 128 | Mandatory script parameter fails SDF deploy (duplicate of 127 — see SKILL.md) | — | — |
-| 129 | `SUITESCRIPT_API_UNAVAILABLE_IN_DEFINE` on deploy | N/ API called at module scope in `define()` callback — `runtime.getCurrentScript()`, `record.load()`, etc. | Use lazy initialization: declare as `null`, init on first access from entry point function |
+| 129 | `SUITESCRIPT_API_UNAVAILABLE_IN_DEFINE` on deploy | N/ API called at module scope in `define()` callback — `Script.getParameter()`, `cache.getCache()`, `record.load()`, etc. | Use lazy initialization: declare as `null`, init on first access from entry point function |
 | 130 | "Invalid sublist or line item operation" on item subsidiary | Item subsidiary sublist is static — `selectNewLine`/`commitLine` fails in dynamic mode | Create item with `isDynamic: false`, use `setSublistValue` on line 0 |
 | 131 | `Unknown identifier 'isinactive'` on entitystatus | `entitystatus` table has no `isinactive` column | Remove `isinactive` filter; use `probability IS NOT NULL` or other available columns |
 | 132 | "Please enter value(s) for: Tax Schedule" (or other field) on record creation | Account-specific mandatory fields vary by config, features, and custom forms | Use `ignoreMandatoryFields: true` as safety net; look up values from existing records via `record.load` |
