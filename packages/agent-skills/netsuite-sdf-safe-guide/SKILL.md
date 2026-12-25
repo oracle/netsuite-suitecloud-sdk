@@ -509,7 +509,7 @@ This is a NetSuite SDF requirement. Paths without brackets will cause deployment
 - **DEPLOYMENT FIX:** CustomTool does NOT support `<description>`, `<isinactive>`, `<notifyadmins>`, `<notifyowner>`, `<defaultfunction>`, `<title>`, `<runasrole>`, or `<allroles>` elements; these cause SDF validation errors.
 - `<exposetoaiconnector>T</exposetoaiconnector>` (2026.1+) or `<exposeto3rdpartyagents>T</exposeto3rdpartyagents>` (2025.2): enables tool for external MCP clients.
 
-> **Permkey Validation:** When generating `<permissions>` blocks, load the `netsuite-sdf-roles-and-permissions` skill and validate all `<permkey>` values against `references/permissions.json`. Custom record permkeys (`customrecord_*`) should be validated against the project's own custom record Object XML files. See [netsuite-sdf-roles-and-permissions](../netsuite-sdf-roles-and-permissions/SKILL.md).
+> **Permkey Validation:** When generating `<permissions>` blocks, load the `netsuite-sdf-roles-and-permissions` skill and validate all `<permkey>` values against `references/permissions.json`. Custom record permkeys must be in square brackets (`[customrecord_*]`), and should be validated against the project's own custom record Object XML files. See [netsuite-sdf-roles-and-permissions](../netsuite-sdf-roles-and-permissions/SKILL.md).
 
 ---
 

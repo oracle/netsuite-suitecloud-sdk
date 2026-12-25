@@ -51,7 +51,7 @@ Always return the exact `id`. Do not invent or abbreviate IDs.
 
 ### 2. Custom Record Permissions
 
-If the permission is for a custom record type, the `permkey` is the custom record script ID, such as `customrecord_invoice_batch`. Do not look for custom record permissions in `references/permissions.json`; validate them against the project's custom record XML instead.
+If the permission is for a custom record type, the `permkey` is the custom record script ID in square brackets, such as `[customrecord_invoice_batch]`. SDF validation rejects the ID without brackets. The custom record type must also name the role in a `<permittedrole>` element, or validation fails. See the example in `references/permission-index.md`. Do not look for custom record permissions in `references/permissions.json`; validate them against the project's custom record XML instead.
 
 ### 3. Display-Name Aliases
 
@@ -68,6 +68,8 @@ Use the smallest level that satisfies the behavior:
 
 Default to least privilege. Treat `FULL` as exceptional and justify it explicitly.
 
+Some permissions do not accept every level. For example, `REPO_ANALYTICS` accepts only `EDIT`; SDF validation rejects `VIEW`, `CREATE`, and `FULL`.
+
 ### 5. Run-as Role Guidance
 
 If the request involves a script execution role, you MUST NOT recommend the built-in Administrator role for production use. Prefer a dedicated role with only the permissions the script needs. If the user explicitly asks for Administrator, explain that it is not recommended for production use and provide the least-privilege role recommendation instead.
@@ -77,7 +79,8 @@ If the request involves a script execution role, you MUST NOT recommend the buil
 When reviewing or generating a permission configuration, verify the following:
 
 - Every standard `permkey` exists exactly in `references/permissions.json`.
-- Every `customrecord_*` `permkey` matches an actual project script ID.
+- Every custom record `permkey` is in square brackets and matches an actual project script ID, and that custom record type names the role in a `<permittedrole>` element.
+- The root element of a role object is `<role>`. SDF ignores a `<customrole>` element with only a warning.
 - No permission ID is truncated, abbreviated, or based only on the display label.
 - `permlevel` is one of `VIEW`, `CREATE`, `EDIT`, or `FULL`.
 - The recommendation uses least privilege for the described behavior.
