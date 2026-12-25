@@ -376,8 +376,8 @@ define(['N/currentRecord'], (currentRecord) => {
 - Use `console.time()` / `console.timeEnd()` for named timers
 - Use `performance.now()` for sub-millisecond precision
 - Output appears in browser DevTools console (F12)
-- No `log.audit()` — it is silently ignored in Client Scripts
-- No `scriptnote` entries — timing data stays in the browser only
+- No `log.audit()` on form-attached scripts — it is silently ignored there
+- No `scriptnote` entries from `console` or `performance` — that timing data stays in the browser only
 
 ### CustomTool
 

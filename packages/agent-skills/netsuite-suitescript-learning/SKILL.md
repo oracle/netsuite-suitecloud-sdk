@@ -262,7 +262,7 @@ Provide deep-dive explanations for specific concepts:
 - `SSS_TIME_LIMIT_EXCEEDED` – Script exceeded time limit
 - Search result limits – 1,000 standard, 4,000 saved search
 - Yielding in Scheduled Scripts – Reschedule before hitting limits
-- Client Script logging – `log.*` ignored, use `console.log()`
+- Client Script logging – `log.*` ignored in scripts attached to a form, use `console.log()`
 
 #### Output Format for Explain Mode
 ````markdown

@@ -507,7 +507,7 @@ const beforeSubmit = (context) => {
 };
 ```
 
-**Note:** Client Scripts attached to forms ignore `log.*` calls. Use `console.log()` instead.
+**Note:** Client Scripts attached to forms ignore `log.*` calls. Use `console.log()` instead. Client Scripts deployed at the record level can use `log.*`.
 
 ---
 
@@ -608,7 +608,7 @@ See [appendix-perf-queries.md](references/appendices/appendix-perf-queries.md) f
 | 12 | Duplicate records created | Non-idempotent operations | Search before creating |
 | 13 | SSS_USAGE_LIMIT_EXCEEDED | Exceeded usage units | Use `getRemainingUsage()`, offload to Map/Reduce |
 | 14 | SSS_TIME_LIMIT_EXCEEDED | Exceeded time limit | Break into smaller chunks, use yielding |
-| 15 | Client Script logs not appearing | `log.*` ignored on forms | Use `console.log()` instead |
+| 15 | Client Script logs not appearing | `log.*` ignored in scripts attached to a form (not in record-level deployments) | Use `console.log()` instead |
 | 16 | Cache not shared between scripts | Using `cache.Scope.PRIVATE` | Use `cache.Scope.PUBLIC` for shared cache |
 | 17 | URLSearchParams not defined | Browser API in server-side code | Use manual string concat + `encodeURIComponent()` |
 | 18 | SuiteQL returns no results with mainline | `mainline = 'F'` filter unreliable | Use `TransactionLine.item IS NOT NULL` |
@@ -687,7 +687,7 @@ See [appendix-perf-queries.md](references/appendices/appendix-perf-queries.md) f
 | 119 | Ignoring REST Record API field coverage gaps | Not all SOAP-exposed fields are available in the REST Record API; some record types may have incomplete coverage or be unavailable | Identify field gaps during Phase 0 discovery by comparing SOAP response fields against REST GET responses for the same records. Build RESTlet adapters for unsupported record types or missing fields as part of Phase 1 foundation work |
 | 120 | Wildcard deploy.xml paths include `.DS_Store` — deployment fails | `~/FileCabinet/Web Site Hosting Files/*` picks up macOS `.DS_Store` artifacts | Use specific subfolder paths instead of broad wildcards. Delete `.DS_Store` files from `src/` tree before deploying |
 | 121 | Logging PERF_TIMING in production without a toggle | Every `log.audit()` costs 1 governance unit; 3,000+/day for a 3-entry-point UE script | Gate behind `custscript_perf_timing` checkbox parameter (default OFF). Enable only during active investigation |
-| 122 | Using `log.audit('PERF_TIMING', ...)` in Client Scripts | `log.audit()` is silently ignored in browser context — produces no output | Use `performance.now()` for sub-millisecond precision and `console.time()` / `console.timeEnd()` in Client Scripts |
+| 122 | Using `log.audit('PERF_TIMING', ...)` in Client Scripts | `log.audit()` is silently ignored in Client Scripts attached to a form — produces no output | Use `performance.now()` for sub-millisecond precision and `console.time()` / `console.timeEnd()` in Client Scripts |
 | 123 | Not estimating governance before deploying bulk scripts | Scripts processing variable-size inputs can exceed limits silently in production | Calculate: `(per-iteration cost) x (max iterations) + overhead` vs script type limit before deploying |
 | 124 | Comparing post-deploy metrics too soon | `scheduledscriptinstance` returns stale or empty data immediately after deployment | Wait for at least 3 representative runs before drawing conclusions; for before/after comparison re-check after 24 hours |
 | 125 | `bodytransactiontypes` in custom field XML fails validation | Element not supported in SDF Object XML for `transactionbodycustomfield` | Remove `<bodytransactiontypes>` entirely. Configure transaction type filtering in UI after deployment |
