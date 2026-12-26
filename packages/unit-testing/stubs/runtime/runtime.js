@@ -149,13 +149,58 @@ define(['./Script', './Session', './User'], function (Script, Session, User) {
 
     /**
      * Holds the context values for script triggers. This is the type for the runtime.executionContext property.
-     * @name runtime#ContextType
-     * @type {Object}
+     * @enum {string}
      * @readonly
      *
      * @since 2015.2
      */
-    runtime.prototype.ContextType = undefined;
+    function runtimeContextType() {
+        this.ACTION = 'ACTION';
+        this.ADVANCEDREVREC = 'ADVANCEDREVREC';
+        this.AGENTICCOMMERCE = 'AGENTICCOMMERCE';
+        this.BANKCONNECTIVITY = 'BANKCONNECTIVITY';
+        this.BANKSTATEMENTPARSER = 'BANKSTATEMENTPARSER';
+        this.BUNDLE_INSTALLATION = 'BUNDLEINSTALLATION';
+        this.CLIENT = 'CLIENT';
+        this.CONSOLRATEADJUSTOR = 'CONSOLRATEADJUSTOR';
+        this.CSV_IMPORT = 'CSVIMPORT';
+        this.CUSTOMGLLINES = 'CUSTOMGLLINES';
+        this.CUSTOMTOOL = 'CUSTOMTOOL';
+        this.CUSTOM_MASSUPDATE = 'CUSTOMMASSUPDATE';
+        this.DATASETBUILDER = 'DATASETBUILDER';
+        this.DEBUGGER = 'DEBUGGER';
+        this.EMAIL_CAPTURE = 'EMAILCAPTURE';
+        this.EVENTSUBSCRIBER = 'EVENTSUBSCRIBER';
+        this.FICONNECTIVITY = 'FICONNECTIVITY';
+        this.FIPARSER = 'FIPARSER';
+        this.MAP_REDUCE = 'MAPREDUCE';
+        this.NONE = 'NONE';
+        this.OCRPLUGIN = 'OCRPLUGIN';
+        this.PAYMENTGATEWAY = 'PAYMENTGATEWAY';
+        this.PAYMENTPOSTBACK = 'PAYMENTPOSTBACK';
+        this.PLATFORMEXTENSION = 'PLATFORMEXTENSION';
+        this.PORTLET = 'PORTLET';
+        this.PROMOTIONS = 'PROMOTIONS';
+        this.RECORDACTION = 'RECORDACTION';
+        this.RESTLET = 'RESTLET';
+        this.REST_WEBSERVICES = 'RESTWEBSERVICES';
+        this.SCHEDULED = 'SCHEDULED';
+        this.SDF_INSTALLATION = 'SDFINSTALLATION';
+        this.SHIPPING_PARTNERS = 'SHIPPINGPARTNERS';
+        this.SUBSCRIBERSCRIPT = 'SUBSCRIBERSCRIPT';
+        this.SUITELET = 'SUITELET';
+        this.TAX_CALCULATION = 'TAXCALCULATION';
+        this.USEREVENT = 'USEREVENT';
+        this.USER_INTERFACE = 'USERINTERFACE';
+        this.WEBAPPLICATION = 'WEBAPPLICATION';
+        this.WEBSERVICES = 'WEBSERVICES';
+        this.WEBSTORE = 'WEBSTORE';
+        this.WORKBOOKBUILDER = 'WORKBOOKBUILDER';
+        this.WORKFLOW = 'WORKFLOW';
+    }
+
+    runtime.prototype.ContextType = new runtimeContextType();
+
     /**
      * Holds the user permission level for a specific permission ID. User.gerPermission(options) returns a value from this enum.
      * @enum {number}

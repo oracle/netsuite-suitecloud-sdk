@@ -187,6 +187,7 @@ define([
 		this.COMPARE = 'COMPARE';
 		this.CONSTANT = 'CONSTANT';
 		this.CURRENCY_CONVERSION = 'CURRENCY_CONVERSION';
+		this.DATASET_COLUMN = 'DATASET_COLUMN';
 		this.DATE_RANGE_SELECTOR_ID = 'DATE_RANGE_SELECTOR_ID';
 		this.DATE_SELECTOR_ID = 'DATE_SELECTOR_ID';
 		this.DATE_TIME_PROPERTY = 'DATE_TIME_PROPERTY';
@@ -195,6 +196,7 @@ define([
 		this.FIELD = 'FIELD';
 		this.HIERARCHY = 'HIERARCHY';
 		this.HIERARCHY_TO_TEXT = 'HIERARCHY_TO_TEXT';
+		this.IF = 'IF';
 		this.IN_RANGE = 'IN_RANGE';
 		this.IS_NULL = 'IS_NULL';
 		this.LAMBDA = 'LAMBDA';
@@ -1037,6 +1039,77 @@ define([
 	 * @since 2021.2
 	 */
 	workbook.prototype.loadPivotResults = function loadPivotResults() {};
+
+	/**
+	 * @enum {string}
+	 * @readonly
+	 */
+	function workbookConstantType() {
+		this.BOOLEAN = 'BOOLEAN';
+		this.CURRENCY = 'CURRENCY';
+		this.DATE = 'DATE';
+		this.DATE_TIME = 'DATE_TIME';
+		this.DECIMAL = 'DECIMAL';
+		this.DURATION = 'DURATION';
+		this.INTEGER = 'INTEGER';
+		this.NUMBER = 'NUMBER';
+		this.RANGE = 'RANGE';
+		this.RECORD_KEY = 'RECORD_KEY';
+		this.TEXT = 'TEXT';
+	}
+
+	workbook.prototype.ConstantType = new workbookConstantType();
+
+	/**
+	 * @enum {string}
+	 * @readonly
+	 */
+	function workbookDateTimeHierarchy() {
+		this.MONTH_BASED = 'MONTH_BASED';
+		this.WEEK_BASED = 'WEEK_BASED';
+	}
+
+	workbook.prototype.DateTimeHierarchy = new workbookDateTimeHierarchy();
+
+	/**
+	 * @enum {string}
+	 * @readonly
+	 */
+	function workbookDateTimeProperty() {
+		this.DATE = 'DATE';
+		this.DAY_OF_MONTH = 'DAY_OF_MONTH';
+		this.DAY_OF_WEEK = 'DAY_OF_MONTH';
+		this.MONTH = 'MONTH';
+		this.QUARTER = 'QUARTER';
+		this.WEEK_OF_YEAR = 'WEEK_OF_YEAR';
+		this.YEAR = 'YEAR';
+	}
+
+	workbook.prototype.DateTimeProperty = new workbookDateTimeProperty();
+
+	/**
+	 * @enum {string}
+	 * @readonly
+	 */
+	function workbookTemporalUnit() {
+		this.CENTURIES = 'CENTURIES';
+		this.DAYS = 'DAYS';
+		this.DECADES = 'DECADES';
+		this.ERA = 'ERA';
+		this.HALF_DAYS = 'HALF_DAYS';
+		this.HOURS = 'HOURS';
+		this.MICROS = 'MICROS';
+		this.MILLENIA = ' MILLENIA';
+		this.MILLIS = 'MILLIS';
+		this.MINUTES = 'MINUTES';
+		this.MONTHS = 'MONTHS';
+		this.NANOS = 'NANOS';
+		this.SECONDS = 'SECONDS';
+		this.WEEKS = 'WEEKS';
+		this.YEARS = 'YEARS';
+	}
+
+	workbook.prototype.TemporalUnit = new workbookTemporalUnit();
 
 	/**
 	 * @exports N/workbook
