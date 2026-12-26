@@ -33,23 +33,38 @@ The following table shows the CLI versions currently available in NPM.
 Since CLI for Node.js is a development tool, use a global instance to install it by running the following command:
 
 ```
-npm install -g @oracle/suitecloud-cli
+npm install -g @oracle/suitecloud-cli --allow-scripts=@oracle/suitecloud-cli
 ```
+The `--allow-scripts` option lets the CLI run its `postinstall` script, which downloads the SuiteCloud SDK JAR file. npm 12 and later block this script by default, and without the JAR file, commands such as `account:manageauth` fail.
+
 When you install SuiteCloud CLI for Node.js through a script, such as in a CI environment, set the `SUITECLOUD_CLI_ACCEPT_LICENSE` environment variable to `true` to suppress the license prompt. By setting this variable, you confirm that you have read and accepted the Oracle Free Use Terms and Conditions. For details, see the [License](#license) section.
 
 ```
-SUITECLOUD_CLI_ACCEPT_LICENSE=true npm install -g @oracle/suitecloud-cli
+SUITECLOUD_CLI_ACCEPT_LICENSE=true npm install -g @oracle/suitecloud-cli --allow-scripts=@oracle/suitecloud-cli
 ```
 
 If you use PowerShell, run:
 
 ```
 $env:SUITECLOUD_CLI_ACCEPT_LICENSE = 'true'
-npm install -g @oracle/suitecloud-cli
+npm install -g @oracle/suitecloud-cli --allow-scripts=@oracle/suitecloud-cli
 ```
 
-
 CLI for Node.js is available from within any directory by running `suitecloud`.
+
+### Installing in a Project
+To use the same CLI version on every developer machine and in CI, you can install CLI for Node.js as a dependency of a project that has a `package.json` file. With npm 12 or later, run the following commands in the project folder:
+
+```
+npm install @oracle/suitecloud-cli
+npm approve-scripts @oracle/suitecloud-cli
+npm rebuild @oracle/suitecloud-cli
+```
+`npm approve-scripts` records the approval in the `allowScripts` field of `package.json`, and `npm rebuild` runs the approved script. Commit `package.json` and `package-lock.json` to share the version and the approval. The approval applies only to the installed version, so run the last two commands again after you update the CLI.
+
+After you commit the approval, `npm ci` also runs the script. In a CI environment, set `SUITECLOUD_CLI_ACCEPT_LICENSE` as described above.
+
+In a project, run the CLI with `npx suitecloud`.
 
 ## Usage
 CLI for Node.js uses the following syntax: 
