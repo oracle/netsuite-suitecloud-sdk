@@ -30,6 +30,16 @@ define([], function () {
     recordContext.prototype.getContext = function (options) { }
 
     /**
+     * @enum {string}
+     * @readonly
+     */
+    function recordContextContextType() {
+        this.LOCALIZATION = 'LOCALIZATION';
+    }
+
+    recordContext.prototype.ContextType = new recordContextContextType();
+
+    /**
      * @exports N/recordContext
      * @namespace recordContext
      */

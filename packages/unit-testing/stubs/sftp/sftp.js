@@ -55,6 +55,21 @@ define(['./Connection'], function (Connection) {
     sftp.prototype.createConnection = function (options) { };
 
     /**
+     * @enum {string}
+     * @readonly
+     */
+    function sftpSort() {
+        this.DATE = 'DATE';
+        this.DATE_DESC = 'DATE_DESC';
+        this.NAME = 'NAME';
+        this.NAME_DESC = 'NAME_DESC';
+        this.SIZE = 'SIZE';
+        this.SIZE_DESC = 'SIZE_DESC';
+    }
+
+    sftp.prototype.Sort = new sftpSort();
+
+    /**
      * @exports N/sftp
      * @namespace sftp
      */
