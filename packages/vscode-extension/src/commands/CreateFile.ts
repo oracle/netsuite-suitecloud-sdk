@@ -60,7 +60,7 @@ export default class CreateFile extends BaseAction {
 
 		const actionResult = await commandActionPromise;
 		if (actionResult.isSuccess()) {
-			const createdFileUri: Uri = Uri.file(actionResult.data.path);
+			const createdFileUri: Uri = Uri.file(actionResult.data.createdFileAbsolutePath ?? actionResult.data.path);
 			workspace.openTextDocument(createdFileUri).then(
 				(createdFile: TextDocument) => {
 					window.showTextDocument(createdFile);
@@ -97,7 +97,7 @@ export default class CreateFile extends BaseAction {
 		if (selectedFolder === undefined) {
 			return;
 		}
-		const fileName = await this.promptFileNameInputBox(selectedFolder);
+		const fileName = await this.promptFileNameInputBox(selectedFolder, selectedScriptType.id);
 		if (fileName === undefined) {
 			return;
 		}
@@ -155,20 +155,31 @@ export default class CreateFile extends BaseAction {
 		});
 	}
 
-	private promptFileNameInputBox(parentFolder: string): Thenable<string | undefined> {
+	private promptFileNameInputBox(parentFolder: string, scriptType: string): Thenable<string | undefined> {
 		const absoluteParentFolder = path.join(this.getProjectFolderPath(), ApplicationConstants.FOLDERS.FILE_CABINET, parentFolder);
 		return window.showInputBox({
 			ignoreFocusOut: true,
 			placeHolder: this.translationService.getMessage(CREATE_FILE.QUESTIONS.ENTER_NAME),
 			validateInput: (fieldValue: string) => {
 				fieldValue = fieldValue.trim();
-				let validationResult = InteractiveAnswersValidator.showValidationResults(
+				const validationResult = InteractiveAnswersValidator.showValidationResults(
 					fieldValue,
 					InteractiveAnswersValidator.validateFieldIsNotEmpty,
 					InteractiveAnswersValidator.validateFileName,
 					(filename: string) => InteractiveAnswersValidator.validateSuiteScriptFileDoesNotExist(absoluteParentFolder, filename)
 				);
-				return typeof validationResult === 'string' ? validationResult : null;
+				if (typeof validationResult === 'string') {
+					return validationResult;
+				}
+
+				const schemaPath = InteractiveAnswersValidator.getCreateFileSchemaPath(
+					path.join(absoluteParentFolder, fieldValue),
+					scriptType
+				);
+				if (schemaPath && fs.existsSync(schemaPath)) {
+					return this.translationService.getMessage(CREATE_FILE.ERRORS.SCHEMA_ALREADY_EXISTS, path.basename(schemaPath));
+				}
+				return null;
 			},
 		});
 	}

@@ -10,23 +10,27 @@ import {
 	DEFAULT_SUITESCRIPT_TEMPLATE_ID,
 	SUITESCRIPT_MODULES,
 	SUITESCRIPT_TEMPLATES,
+	type SuiteScriptTemplateDefinition,
 } from './SuiteScriptCatalog';
 import { loadTemplate, renderTemplate } from './TemplateLoader';
 
 const SUITESCRIPT_TEMPLATE_FOLDER = 'suitescript';
-const templatesByLowercaseId = new Map(
+const templatesByLowercaseId = new Map<string, SuiteScriptTemplateDefinition>(
 	SUITESCRIPT_TEMPLATES.map((template) => [template.id.toLowerCase(), template])
 );
 const modulesByLowercaseId = new Map(
 	SUITESCRIPT_MODULES.map((moduleId) => [moduleId.toLowerCase(), moduleId])
 );
 
+export function getSuiteScriptTemplateDefinition(type: string | undefined): SuiteScriptTemplateDefinition | undefined {
+	return templatesByLowercaseId.get((type || DEFAULT_SUITESCRIPT_TEMPLATE_ID).toLowerCase());
+}
+
 export async function generateSuiteScriptTemplate(
 	type: string | undefined,
 	moduleValue: string | string[] | undefined
-): Promise<string> {
-	const requestedType = type || DEFAULT_SUITESCRIPT_TEMPLATE_ID;
-	const selectedTemplate = templatesByLowercaseId.get(requestedType.toLowerCase());
+): Promise<{ script: string; schema?: string }> {
+	const selectedTemplate = getSuiteScriptTemplateDefinition(type);
 
 	if (!selectedTemplate) {
 		throw new Error(
@@ -40,11 +44,17 @@ export async function generateSuiteScriptTemplate(
 	const modules = normalizeModules(moduleValue);
 	const body = await loadSuiteScriptTemplate(selectedTemplate.bodyFilename);
 
-	return renderTemplate(body, {
+	const script = renderTemplate(body, {
 		modulesDefine: modules.map((moduleId) => `'${moduleId}'`).join(', '),
 		modulesJsDoc: buildModulesJsDoc(modules, body.includes('\r\n') ? '\r\n' : '\n'),
 		moduleParameters: modules.map(getModuleName).join(', '),
 	});
+
+	if (selectedTemplate.schemaFilename) {
+		const schema = await loadSuiteScriptTemplate(selectedTemplate.schemaFilename);
+		return { script, schema };
+	}
+	return { script };
 }
 
 function normalizeModules(moduleValue: string | string[] | undefined): string[] {

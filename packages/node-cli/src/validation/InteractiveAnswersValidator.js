@@ -5,6 +5,7 @@
 'use strict';
 
 const path = require('path');
+const { getCreateFileSchemaPath } = require('@oracle/suitecloud-sdk-core').commands;
 const ApplicationConstants = require('../ApplicationConstants');
 const FileSystemService = require('../services/FileSystemService');
 const NodeTranslationService = require('../services/NodeTranslationService');
@@ -33,6 +34,8 @@ const SUITEAPP_PUBLISHER_ID_FORMAT_REGEX = '^' + ALPHANUMERIC_LOWERCASE_REGEX + 
 const FILE_EXTENSION_JS = '.js';
 
 module.exports = {
+	getCreateFileSchemaPath,
+
 	showValidationResults(value, ...funcs) {
 		for (const func of funcs) {
 			const validationOutput = func(value);
