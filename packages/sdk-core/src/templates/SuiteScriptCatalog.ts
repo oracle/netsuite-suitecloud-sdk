@@ -9,6 +9,7 @@ export type SuiteScriptTemplateDefinition = {
 	name: string;
 	defaultFilename: string;
 	bodyFilename: string;
+	schemaFilename?: string;
 };
 
 export const DEFAULT_SUITESCRIPT_TEMPLATE_ID = 'CustomModule';
@@ -43,6 +44,19 @@ export const SUITESCRIPT_TEMPLATES = [
 		name: 'Custom Record Action Script',
 		defaultFilename: 'CustomRecordActionScript.js',
 		bodyFilename: 'ss_2_1_custom_record_action_impl.js',
+	},
+	{
+		id: 'CustomTool',
+		name: 'Custom Tool',
+		defaultFilename: 'CustomTool.js',
+		bodyFilename: 'ss_2_1_custom_tool.js',
+		schemaFilename: 'ss_2_1_custom_tool_schema.json',
+	},
+	{
+		id: 'EventSubscriber',
+		name: 'Event Subscriber',
+		defaultFilename: 'EventSubscriber.js',
+		bodyFilename: 'ss_2_1_event_subscriber.js',
 	},
 	{
 		id: 'MapReduceScript',

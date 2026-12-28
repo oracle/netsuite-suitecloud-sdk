@@ -36,6 +36,7 @@ export { executeCreateFile, FILE_CREATE_STATUS } from '../commands/file/create/C
 export {
 	buildCreateFileResultData,
 	CREATE_FILE_COMMAND_OPTIONS,
+	getCreateFileSchemaPath,
 	normalizeCreateFileParams,
 } from '../commands/file/create/CreateFileHandler';
 export {

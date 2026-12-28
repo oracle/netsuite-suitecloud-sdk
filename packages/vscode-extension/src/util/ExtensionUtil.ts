@@ -115,6 +115,7 @@ export const InteractiveAnswersValidator: {
 	validateMaximumLength(fieldValue: string, maxLength: number): boolean;
 	validateNonProductionAccountSpecificDomain(fieldValue: string): boolean;
 	validateNonProductionDomain(fieldValue: string): boolean;
+	getCreateFileSchemaPath(filePath: string, type: string): string | undefined;
 	validateSuiteScriptFileDoesNotExist(parentFolderPath: string, filename: string): string | boolean;
 	validateFolderDoesNotExist(path: string): boolean;
 	validateFileName(fileName: string): boolean;

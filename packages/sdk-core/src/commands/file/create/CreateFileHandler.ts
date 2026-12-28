@@ -5,6 +5,7 @@
 'use strict';
 
 import * as path from 'path';
+import { getSuiteScriptTemplateDefinition } from '../../../templates/SuiteScriptTemplateService';
 
 const JS_EXTENSION = '.js';
 
@@ -33,6 +34,17 @@ function unquoteString(value: string): string {
 	return value.replace(/^"(.*)"$/, '$1');
 }
 
+export function getCreateFileSchemaPath(filePath: string, type: string): string | undefined {
+	if (getSuiteScriptTemplateDefinition(type)?.schemaFilename) {
+		const scriptPath = filePath.endsWith(JS_EXTENSION) ? filePath : `${filePath}${JS_EXTENSION}`;
+		return getSuiteScriptSchemaPath(scriptPath);
+	}
+	return undefined;
+}
+
+export function getSuiteScriptSchemaPath(scriptPath: string): string {
+	return `${scriptPath.replace(/\.js$/i, '')}_schema.json`;
+}
 export function normalizeCreateFileParams(params: CreateFileParams, projectFolder: string, runInInteractiveMode: boolean): CreateFileParams {
 	const normalizedParams: CreateFileParams = { ...params };
 	normalizedParams[CREATE_FILE_COMMAND_OPTIONS.PROJECT] = quoteString(projectFolder);

@@ -50,6 +50,10 @@ module.exports = class CreateFileAction extends BaseAction {
 				);
 			}
 
+			const { schemaFileAbsolutePath } = operationResult.data;
+			if (schemaFileAbsolutePath) {
+				resultMessage += `\n${NodeTranslationService.getMessage(MESSAGES.SCHEMA_FILE_CREATED, schemaFileAbsolutePath)}`;
+			}
 			return ActionResult.Builder.withData(operationResult.data).withResultMessage(resultMessage).withCommandParameters(params).build();
 		} else {
 			return ActionResult.Builder.withErrors(operationResult.errorMessages).withCommandParameters(params).build();

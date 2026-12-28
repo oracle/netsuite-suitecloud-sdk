@@ -4,7 +4,7 @@
  */
 'use strict';
 
-import { mkdir, stat, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, open, unlink } from 'node:fs/promises';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 
 import {
@@ -17,11 +17,15 @@ import { generateSuiteScriptTemplate } from '../../../templates/SuiteScriptTempl
 import { readProjectManifest } from '../../../services/project/ProjectControlService';
 import { FOLDERS, SDF_PROJECT_TYPES } from '../../../services/project/SuiteCloudProjectConstants';
 import { ProjectManifest } from '../../../services/project/SuiteCloudControlFileTypes';
+import { getSuiteScriptSchemaPath } from './CreateFileHandler';
 
 /** Compatibility alias for existing command consumers. */
 export const FILE_CREATE_STATUS = SDK_OPERATION_STATUS;
 
-export type FileCreateResult = OperationResult<{ createdFileAbsolutePath: string }>;
+export type FileCreateResult = OperationResult<{
+	createdFileAbsolutePath: string;
+	schemaFileAbsolutePath?: string;
+}>;
 
 type ExecuteCreateFileInput = {
 	projectFolder: string;
@@ -31,29 +35,59 @@ type ExecuteCreateFileInput = {
 };
 
 export async function executeCreateFile(input: ExecuteCreateFileInput): Promise<FileCreateResult> {
+	const createdPaths: string[] = [];
 	try {
 		const normalizedPath = normalizeSuiteScriptPath(input.path);
 		const manifest = readProjectManifest(input.projectFolder);
 		validateFileCabinetPath(normalizedPath, manifest);
 
 		const fileCabinetRoot = resolve(input.projectFolder, FOLDERS.FILE_CABINET);
-		const fileAbsolutePath = resolveFileCabinetPath(fileCabinetRoot, normalizedPath);
-		await assertFileDoesNotExist(fileAbsolutePath);
-		const content = await generateSuiteScriptTemplate(input.type, input.module);
+		const scriptPath = resolveFileCabinetPath(fileCabinetRoot, normalizedPath);
+		const scriptExistsMessage = translationService.getMessage(FILE_CREATE.ERROR.FILE_ALREADY_EXISTS, dirname(scriptPath));
+		await assertFileDoesNotExist(scriptPath, scriptExistsMessage);
+		const { script, schema } = await generateSuiteScriptTemplate(input.type, input.module);
 
-		await mkdir(dirname(fileAbsolutePath), { recursive: true });
-		await writeFile(fileAbsolutePath, content, 'utf8');
+		let schemaPath: string | undefined;
+		const files = [addFile(scriptPath, script, scriptExistsMessage)];
+		if (schema !== undefined) {
+			schemaPath = getSuiteScriptSchemaPath(scriptPath);
+			const schemaExistsMessage = translationService.getMessage(FILE_CREATE.ERROR.SCHEMA_ALREADY_EXISTS, schemaPath);
+			await assertFileDoesNotExist(schemaPath, schemaExistsMessage);
+			files.push(addFile(schemaPath, schema, schemaExistsMessage));
+		}
+
+		await mkdir(dirname(scriptPath), { recursive: true });
+		for (const file of files) {
+			const handle = await open(file.path, 'wx').catch((error: NodeJS.ErrnoException) => {
+				throw error.code === 'EEXIST' ? new Error(file.existsMessage) : error;
+			});
+			createdPaths.push(file.path);
+			try {
+				await handle.writeFile(file.content, 'utf8');
+			} finally {
+				await handle.close();
+			}
+		}
 
 		return {
 			status: FILE_CREATE_STATUS.SUCCESS,
-			data: { createdFileAbsolutePath: fileAbsolutePath },
+			data: schemaPath
+				? { createdFileAbsolutePath: scriptPath, schemaFileAbsolutePath: schemaPath }
+				: { createdFileAbsolutePath: scriptPath },
 		};
 	} catch (error: unknown) {
-		return {
-			status: FILE_CREATE_STATUS.ERROR,
-			errorMessages: Array.isArray(error) ? error : [toErrorMessage(error)],
-		};
+		const errorMessages = Array.isArray(error) ? [...error] : [toErrorMessage(error)];
+		for (const result of await Promise.allSettled(createdPaths.map((filePath) => unlink(filePath)))) {
+			if (result.status === 'rejected' && result.reason?.code !== 'ENOENT') {
+				errorMessages.push(toErrorMessage(result.reason));
+			}
+		}
+		return { status: FILE_CREATE_STATUS.ERROR, errorMessages };
 	}
+}
+
+function addFile(path: string, content: string, existsMessage: string) {
+	return { path, content, existsMessage };
 }
 
 function normalizeSuiteScriptPath(filePath: string): string {
@@ -110,19 +144,16 @@ function resolveFileCabinetPath(fileCabinetRoot: string, pathValue: string): str
 	return resolvedPath;
 }
 
-async function assertFileDoesNotExist(filePath: string): Promise<void> {
+async function assertFileDoesNotExist(filePath: string, existsMessage: string): Promise<void> {
 	try {
-		await stat(filePath);
-		throw new Error(
-			translationService.getMessage(FILE_CREATE.ERROR.FILE_ALREADY_EXISTS, dirname(filePath))
-		);
+		await lstat(filePath);
 	} catch (error: unknown) {
-		const code = (error as NodeJS.ErrnoException)?.code;
-		if (code === 'ENOENT') {
+		if ((error as NodeJS.ErrnoException)?.code === 'ENOENT') {
 			return;
 		}
 		throw error;
 	}
+	throw new Error(existsMessage);
 }
 
 function toErrorMessage(error: unknown): string {
